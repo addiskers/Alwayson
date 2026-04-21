@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlwaysOn COP32 Ethiopia — GODMODE Prototype</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #root { height: 100%; width: 100%; overflow: hidden; }
+    body { background: #F0F4F8; font-family: 'Segoe UI', system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+// ─── THEME ──────────────────────────────────────────────────────────────────
+const T = {
+  bg: "#F0F4F8", surface: "#FFFFFF", card: "#FFFFFF", card2: "#F7FAFC",
+  border: "#E2E8F0", borderLight: "#CBD5E1",
+  green: "#006B3F", greenL: "#00875A", greenXL: "#006B3F",
+  gold: "#B8860B", goldD: "#8B6508",
+  teal: "#00796B", tealL: "#00897B",
+  waGreen: "#25D366", waGreenD: "#128C7E", waHeader: "#1F2C34",
+  tgBlue: "#2AABEE", tgHeader: "#17212B",
+  text: "#1A202C", textSub: "#4A5568", textMuted: "#718096",
+  red: "#DC2626", amber: "#B45309", blue: "#1D4ED8", purple: "#6D28D9",
+};
+
+// ─── WA FLOW DATA ───────────────────────────────────────────────────────────
+const WA = {
+  GREETING: { bot: [
+    { type: "text", content: "🌿 *Selam! Welcome to AlwaysOn COP32* 🇪🇹\n\nYour AI-powered delegate companion for the most historic climate summit in Africa. Serving 198 nations across WhatsApp, Telegram, USSD & Government Apps.\n\nHow can I help you today?" },
+    { type: "menu", items: [
+      { id: "ACCREDITATION", e: "🪪", label: "Accreditation & Badge" },
+      { id: "TRANSPORT", e: "🚌", label: "Transport & Shuttle" },
+      { id: "MESOB_FLOW", e: "🍽️", label: "MESOB Dining & Culture" },
+      { id: "EVENTS", e: "📅", label: "Side Events & Sessions" },
+      { id: "NEGOTIATIONS", e: "🤝", label: "Blue Zone Services" },
+      { id: "EMERGENCY", e: "🆘", label: "Emergency & Help" },
+      { id: "LANGUAGE", e: "🌐", label: "Language / ቋንቋ / اللغة" },
+    ]}
+  ]},
+  ACCREDITATION: { bot: [
+    { type: "text", content: "🪪 *ACCREDITATION SERVICES*\n\nYour current status: ✅ *Verified — Blue Zone Access*\nDelegate ID: `COP32-ETH-04821`\nZones: 🔵 Blue ✅ | 🟢 Green ✅" },
+    { type: "menu", items: [
+      { id: "ACC_STATUS", e: "✅", label: "Check My Status" },
+      { id: "ACC_ZONE", e: "🗺️", label: "Zone Access Map" },
+      { id: "ACC_REPLACE", e: "🔄", label: "Replace Lost Badge" },
+      { id: "ACC_GUEST", e: "👤", label: "Register a Guest" },
+      { id: "GREETING", e: "◀️", label: "Main Menu" },
+    ]}
+  ]},
+  ACC_STATUS: { bot: [
+    { type: "text", content: "✅ *CREDENTIALS — VERIFIED*\n\n```\nName:     Selam Haile\nCountry:  Ethiopia 🇪🇹\nRole:     Party Negotiator\nZones:    Blue ✅ Green ✅\nValidity: Nov 10–22, 2027\nID:       COP32-ETH-04821\n```\n\n📲 *Digital Badge Active* — show at any checkpoint" },
+    { type: "qr" },
+    { type: "menu", items: [
+      { id: "ACCREDITATION", e: "◀️", label: "Back" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  ACC_ZONE: { bot: [
+    { type: "text", content: "🗺️ *ZONE ACCESS MAP*\n\n🔵 *BLUE ZONE* (UN-managed, UNECA Campus)\n• Plenary Hall, CMP & CMA Chambers\n• Negotiation Rooms 1–24\n• Bilateral Meeting Suites B1–B20\n• Heads of State Lounge\n\n🟢 *GREEN ZONE* (Ethiopia-managed)\n• Pavilions A–F: National Pavilions\n• MESOB Cultural Centre (South)\n• AfricaHub & Innovation Hub\n• Youth Pavilion (West)\n• Media Centre (Gate 3)\n\n🚌 Shuttle every 8 min between zones" },
+    { type: "menu", items: [
+      { id: "TRANSPORT", e: "🚌", label: "Book Transport" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  ACC_REPLACE: { bot: [
+    { type: "text", content: "🔄 *REPLACE LOST BADGE*\n\n⚡ Old badge deactivated immediately ✅\n📲 Digital access active on this device ✅\n\n📍 Visit: *Accreditation Desk, Gate 1*\nOpen: 07:00–22:00 | Emergency: 24/7\n📞 +251-11-COP32\n\n⏱️ Replacement time: ~15 minutes\n🪪 Show your delegate ID: COP32-ETH-04821" },
+    { type: "menu", items: [
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  ACC_GUEST: { bot: [
+    { type: "text", content: "👤 *GUEST REGISTRATION*\n\nSend your guest's details:\n• Full name • Passport # • Country\n• Email • Dates attending\n\nOr use: 🌐 guests.cop32ethiopia.org\n\n⏱️ Processing: 24–48 hours\n📧 Confirmation sent to both parties\n_Max 2 guests per Blue Zone delegate_" },
+    { type: "menu", items: [
+      { id: "ACCREDITATION", e: "◀️", label: "Back" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  TRANSPORT: { bot: [
+    { type: "text", content: "🚌 *TRANSPORT & SHUTTLE*\n\n*Next from your location (Sheraton):*\n🔵 Blue Zone Shuttle — *4 min* ▓▓▓▓▓░░\n🟢 Green Zone Express — *11 min* ▓▓░░░░░\n🍽️ MESOB Pavilion — *7 min* ▓▓▓▓░░░\n✈️ Airport Express — *38 min* ▓░░░░░░" },
+    { type: "menu", items: [
+      { id: "TRANSPORT_LIVE", e: "📍", label: "Live Shuttle Tracker" },
+      { id: "TRANSPORT_BOOK", e: "🚗", label: "Book Diplomatic Car" },
+      { id: "TRANSPORT_SCHEDULE", e: "🗓️", label: "Full Schedule" },
+      { id: "TRANSPORT_AIRPORT", e: "✈️", label: "Airport Transfers" },
+      { id: "GREETING", e: "◀️", label: "Main Menu" },
+    ]}
+  ]},
+  TRANSPORT_LIVE: { bot: [
+    { type: "text", content: "📍 *LIVE SHUTTLE TRACKER*\n\n🔵 Blue Zone #3\n▓▓▓▓▓░░░░░ ETA: 4 min\n📌 At: AU Checkpoint B\n\n🟢 Green Zone #7\n▓▓░░░░░░░░ ETA: 11 min\n📌 At: Bole Road Junction\n\n🍽️ MESOB Express #2\n▓▓▓▓░░░░░░ ETA: 7 min\n📌 At: Hilton Hotel Stop\n\n🔄 Updates every 30 sec\n📲 Live map: transport.cop32.et" },
+    { type: "menu", items: [
+      { id: "TRANSPORT", e: "◀️", label: "Back" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  TRANSPORT_BOOK: { bot: [
+    { type: "text", content: "🚗 *DIPLOMATIC CAR — CONFIRMED* ✅\n\n```\nRef:    DC-2027-9412\nDate:   Tomorrow 09:00\nFrom:   Sheraton Addis\nTo:     UNECA Blue Zone\nCar:    Mercedes E-Class\nDriver: Yohannes T.\nPhone:  +251-91-4821-xxx\n```\n\n_Calendar invite sent to your email_" },
+    { type: "menu", items: [
+      { id: "TRANSPORT", e: "◀️", label: "Back" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  TRANSPORT_SCHEDULE: { bot: [
+    { type: "text", content: "🗓️ *SHUTTLE SCHEDULE TODAY*\n\n🔵 Blue Zone ↔ Sheraton\nEvery 8 min | 06:30–00:30\n\n🟢 Green Zone ↔ Hilton\nEvery 12 min | 07:00–23:00\n\n🍽️ MESOB Pavilion Loop\nEvery 15 min | 07:00–22:00\n\n✈️ Airport Express\n08:00 10:00 12:00 14:00 16:00 18:00 20:00 22:00\n\n🌙 Night Service (all routes)\nEvery 30 min | 00:30–06:30" },
+    { type: "menu", items: [
+      { id: "TRANSPORT", e: "◀️", label: "Back" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  TRANSPORT_AIRPORT: { bot: [
+    { type: "text", content: "✈️ *AIRPORT TRANSFERS*\n\n🟢 *Arriving:*\nCOP32 green desk at Bole Int'l arrivals\nSend your flight number here — car ready\n\n🔵 *Departing:*\nBus from all hotels 3hrs before flight\nSend: DEPART [date] [flight]\n\n📞 Airport Helpdesk: +251-116-COP32\n⚡ Response time: Under 2 minutes\n\n_VIP lane for Heads of Delegation_" },
+    { type: "menu", items: [
+      { id: "TRANSPORT", e: "◀️", label: "Back" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  MESOB_FLOW: { bot: [
+    { type: "text", content: "🏛️ *MESOB One-Stop Service Centre*\nmesobcenter.et\n\nEthiopia's official digital government service hub — 124 services, 23 agencies, all authenticated via *Fayda Digital ID*. Named after the communal Ethiopian basket that unites all.\n\nWhat do you need?" },
+    { type: "menu", items: [
+      { id: "MESOB_GOV", e: "🏛️", label: "Government Services (124)" },
+      { id: "MESOB_VISA", e: "🛂", label: "Visa & Immigration" },
+      { id: "MESOB_POLICE", e: "🚔", label: "Police & Safety" },
+      { id: "MESOB_RIDE", e: "🚗", label: "Mobility Hub (RIDE / ZayRide)" },
+      { id: "MESOB_FOOD", e: "🍽️", label: "Food & Dining Super App" },
+      { id: "GREETING", e: "◀️", label: "Main Menu" },
+    ]}
+  ]},
+  MESOB_GOV: { bot: [
+    { type: "text", content: "🏛️ *MESOB GOVERNMENT SERVICES*\n\n*12 core agencies · 124 services · Fayda auth*\n\n🪪 National ID (Fayda) — ID, biometrics\n🛂 Immigration — Passport, visa, residency\n📄 Document Authentication — Apostille, notary\n💰 Ministry of Revenue — Tax, TIN, customs\n🏪 Ministry of Trade — Business license, permits\n👷 Ministry of Labor — Work permits, skills cert\n📈 Investment Commission — Licenses, incentives\n🌐 Ministry of Foreign Affairs — Consular, diplomatic\n🎓 Educational Assessment — Certificates, transcripts\n📮 Ethio Post — Courier, PO box, money order\n🏦 CBE — Banking, remittance, exchange\n📱 Ethio Telecom — SIM, COP32 delegate data pack\n\n🔗 Access: mesobcenter.et | App | Physical Centers" },
+    { type: "menu", items: [
+      { id: "MESOB_FLOW", e: "◀️", label: "Back to MESOB" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  MESOB_VISA: { bot: [
+    { type: "text", content: "🛂 *VISA & IMMIGRATION — COP32*\n\n*For COP32 Delegates:*\n✅ Accreditation auto-triggers fast-track visa\n⚡ Avg immigration clearance: *4 minutes*\n🪪 Show COP32 QR at dedicated lane, Bole\n\n*For All Visitors:*\n💻 e-Visa: evisa.gov.et | 3 business days | $52–72\n✈️ Visa on Arrival (AU citizens): $50 | Bole Airport\n📋 Foreign National Registration: immigration.gov.et\n\n*All Fayda Digital ID enabled:*\n🪪 Biometric enrollment at any MESOB Center\n🔗 immigration.gov.et | +251-11-Immigration" },
+    { type: "menu", items: [
+      { id: "MESOB_FLOW", e: "◀️", label: "Back to MESOB" },
+      { id: "EMERGENCY", e: "🆘", label: "Emergency Help" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  MESOB_POLICE: { bot: [
+    { type: "text", content: "🚔 *POLICE & SAFETY SERVICES*\n\n🆘 *EMERGENCY: Call 911 immediately*\n🛡️ COP32 Security: +251-11-COP-SEC (24/7)\n\n*Digital Services:*\n📝 Online Incident Report — mesob + police portal\n📜 Police Clearance Certificate — 5–7 days via MESOB\n🚦 Traffic Fine Payment — plate/license lookup\n🔍 COP32 Lost & Found Registry — real-time\n📍 SOS Location Share — one tap, sends GPS\n🕵️ Anti-Corruption Hotline — 100% anonymous\n\n*For Delegates:*\n🛡️ Dedicated UNFCCC-Ethiopia Security Desk\n🔒 Secure incident reporting in 6 UN languages" },
+    { type: "menu", items: [
+      { id: "EMERGENCY_SEC", e: "🛡️", label: "Report Security Incident" },
+      { id: "MESOB_FLOW", e: "◀️", label: "Back to MESOB" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  MESOB_RIDE: { bot: [
+    { type: "text", content: "🚗 *MOBILITY HUB — ADDIS ABABA*\n\n🔴 *RIDE* — Ethiopia #1\n6,000+ vehicles | Call *8294* | 24/7\nSedan · Van · Minibus · VIP\nCOP32 flat rate to venues: ETB 350\n\n🟢 *ZayRide* — No Surge Pricing\n30,000+ vehicles | 24/7 | Delivery ✅\nAmbulance service ✅ | 15% COP32 discount\n\n🚌 *Sheger Bus* — Public Transit\n120+ routes | Fare: 2–8 ETB\nCBE Birr tap-to-pay | Free for Green Zone delegates\n\n🚇 *Addis LRT* — Light Rail\nEast-West & North-South lines\nFare: 2–6 ETB | Nearest: Mexico Square\n\n✈️ *Airport Transfer*: RIDE flat ETB 350 | WhatsApp flight no." },
+    { type: "menu", items: [
+      { id: "TRANSPORT", e: "🚌", label: "COP32 Shuttle Tracker" },
+      { id: "MESOB_FLOW", e: "◀️", label: "Back to MESOB" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  MESOB_FOOD: { bot: [
+    { type: "text", content: "🍽️ *FOOD & DINING SUPER APP*\n\n*Top Addis Restaurants Near COP32:*\n🍲 Yod Abyssinia — Traditional + Cultural Show · ★4.9\n🥩 Kategna — Ethiopian Fast-Casual · ★4.8\n☕ Tomoca Coffee — Historic, since 1953 · ★4.9\n🌍 2000 Habesha — Traditional + Live Music · ★4.7\n🥗 Lime Tree — International, Vegan, Halal · ★4.6\n🫕 Habesha 2000 — Fasting menu · ★4.8\n\n*Delivery Partners:*\n🔴 RIDE Delivery — 30–45 min avg\n🟢 ZayRide Delivery — 25–40 min avg\n\nReply *BOOK [restaurant name]* to reserve\nOr type your dietary need (Halal/Vegan/etc)" },
+    { type: "menu", items: [
+      { id: "MESOB_FLOW", e: "◀️", label: "Back to MESOB" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  EVENTS: { bot: [
+    { type: "text", content: "📅 *SIDE EVENTS & SESSIONS*\n\n*Today: 47 events | This week: 312*\n\n🔴 LIVE NOW:\n🌊 Ocean Acidification — Room 4A\n🌾 Food Systems Innovation — Pavilion B\n\n⏰ COMING SOON:\n🔋 African Energy Transition (14:00)\n🌲 Amazon–Congo Forest Dialogue (15:30)" },
+    { type: "menu", items: [
+      { id: "EVENTS_TODAY", e: "📋", label: "Today's Full Schedule" },
+      { id: "EVENTS_MINE", e: "⭐", label: "My Registered Events" },
+      { id: "EVENTS_PAVILION", e: "🗺️", label: "Pavilion Navigator" },
+      { id: "GREETING", e: "◀️", label: "Main Menu" },
+    ]}
+  ]},
+  EVENTS_TODAY: { bot: [
+    { type: "text", content: "📋 *TODAY — Nov 14, 2027*\n\n*Morning*\n🔵 08:00 Plenary: Loss & Damage\n🟢 09:00 Youth4Climate Panel\n🟢 10:00 Ocean Acidification\n🔵 10:30 Art.6 Informals\n\n*Afternoon*\n🍽️ 13:00 MESOB Community Lunch\n🟢 14:00 Water Security Forum\n🔵 14:30 NDC Review Consultations\n🟢 16:00 African Innovation Pitch\n\n*Evening*\n🎵 17:00 Lalibela Choir\n🌙 19:30 MESOB Cultural Night\n\n📲 events.cop32.et" },
+    { type: "menu", items: [
+      { id: "EVENTS", e: "◀️", label: "Back" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  EVENTS_MINE: { bot: [
+    { type: "text", content: "⭐ *YOUR EVENTS — TODAY*\n\n✅ 10:00 — Ocean Acidification (Room 4A)\n✅ 14:00 — NDC Review Consultations\n✅ 15:30 — Ethiopian Coffee Ceremony\n✅ 19:30 — MESOB Cultural Night\n\n*Tomorrow:*\n✅ 09:00 — African Finance Forum\n✅ 14:30 — Youth Climate Dialogue\n\n⏰ Next event: Ocean Acidification in *42 min*\n📍 Room 4A, UNECA Blue Zone\n🔔 Reminders sent 15 min before" },
+    { type: "menu", items: [
+      { id: "EVENTS", e: "◀️", label: "Back" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  EVENTS_PAVILION: { bot: [
+    { type: "text", content: "🗺️ *PAVILION NAVIGATOR*\n\n🔵 BLUE ZONE (UNECA Campus)\n• Plenary Hall — North Wing\n• Rooms 1–24 | B-Suites 1–20\n• CMP/CMA Chambers\n\n🟢 GREEN ZONE (Millennium Hall)\n• Pavilions A–F: National Pavilions\n• 🌍 AfricaHub — East\n• 🌱 Innovation Hub — Central\n• 👥 Youth Pavilion — West\n• 🍽️ MESOB Centre — South\n• 📡 Media Centre — Gate 3\n\n📲 AR Map: map.cop32.et\n🧭 Scan any COP32 QR to navigate" },
+    { type: "menu", items: [
+      { id: "TRANSPORT", e: "🚌", label: "Get Transport" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  NEGOTIATIONS: { bot: [
+    { type: "text", content: "🤝 *BLUE ZONE — NEGOTIATION SERVICES*\n\n_Verified: Party Negotiator ✅_\n\n*Active Sessions Now:*\n🔴 LIVE — Plenary: Global Stocktake\n🟡 IN PROGRESS — Art.6.4 Informals (7B)\n🟢 IN PROGRESS — GGA Contact Group (12)" },
+    { type: "menu", items: [
+      { id: "NEG_SESSIONS", e: "📋", label: "Active Sessions" },
+      { id: "NEG_DOCS", e: "📄", label: "Negotiation Documents" },
+      { id: "NEG_BILATERAL", e: "🤝", label: "Bilateral Meetings" },
+      { id: "NEG_ROOM", e: "🗓️", label: "Book Meeting Room" },
+      { id: "GREETING", e: "◀️", label: "Main Menu" },
+    ]}
+  ]},
+  NEG_SESSIONS: { bot: [
+    { type: "text", content: "📋 *ACTIVE SESSIONS*\n\n🔴 *LIVE — Plenary Hall*\nGlobal Stocktake — Item 4(a)\nChair: Dr. Amina Osei (Ghana)\nSpeaking: USA, China, India, EU bloc\n\n🟡 *Room 7B — Art.6.4 Mechanism*\nInformal consultations\nOverflow: Corridor 7 screen\n\n🟢 *Room 12 — Adaptation (GGA)*\nContact Group Session 3\n\n⏳ *NEXT 11:30 — Room 3A*\nLoss & Damage Fund Governance\n\n📲 Live transcripts: blue.cop32.et" },
+    { type: "menu", items: [
+      { id: "NEGOTIATIONS", e: "◀️", label: "Back" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  NEG_DOCS: { bot: [
+    { type: "text", content: "📄 *NEGOTIATION DOCUMENTS*\n\n📥 FCCC/PA/CMA/2027/L.5\n_Paris Agreement Work Programme v7_\nUpdated: 08:47 today\n\n📥 FCCC/CP/2027/L.12\n_Global Goal on Adaptation text v4.2_\nUpdated: Yesterday 23:15\n\n📥 FCCC/SBSTA/2027/4\n_Article 6.4 Mechanism Draft_\nUpdated: 2 hours ago\n\n📥 FCCC/CP/2027/Misc.3\n_Loss & Damage — Governance_\nUpdated: Today 06:30\n\n🌐 docs.cop32.et | Reply /doc [ref]" },
+    { type: "menu", items: [
+      { id: "NEGOTIATIONS", e: "◀️", label: "Back" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  NEG_BILATERAL: { bot: [
+    { type: "text", content: "🤝 *BILATERAL MEETINGS*\n\n*Today:*\n✅ 11:00 — Kenya (Room B4)\n✅ 14:00 — USA (Room B12)\n⏳ 16:30 — Brazil (Pending confirm)\n\n*Tomorrow:*\n✅ 09:30 — EU trilateral (Room B2)\n\n*Request new bilateral:*\nReply: BILATERAL [Country] [Date] [Time]\n\n⏱️ Room assigned within 30 min\n📞 Protocol desk: ext. 4200" },
+    { type: "menu", items: [
+      { id: "NEGOTIATIONS", e: "◀️", label: "Back" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  NEG_ROOM: { bot: [
+    { type: "text", content: "🗓️ *MEETING ROOM — CONFIRMED* ✅\n\n```\nRef:      ROOM-B7-2027-8821\nRoom:     B-7 (Blue Zone)\nCapacity: 8 persons\nTime:     Today 16:00–17:30\nAV:       ✅ Projector + VC\n```\n\nAdd-ons: Reply CATERING or INTERP\n_Calendar invite sent to your email_" },
+    { type: "menu", items: [
+      { id: "NEGOTIATIONS", e: "◀️", label: "Back" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  EMERGENCY: { bot: [
+    { type: "text", content: "🆘 *EMERGENCY & HELP*\n\n_All services 24/7_\n\n⚡ *Immediate emergencies:*\n📞 Ethiopian Emergency: *911*\n📞 COP32 Security: *+251-11-COP911*" },
+    { type: "menu", items: [
+      { id: "EMERGENCY_MED", e: "🏥", label: "Medical Emergency" },
+      { id: "EMERGENCY_SEC", e: "🛡️", label: "Security Incident" },
+      { id: "EMERGENCY_BADGE", e: "🪪", label: "Lost Badge" },
+      { id: "EMERGENCY_INFO", e: "ℹ️", label: "General Help" },
+      { id: "GREETING", e: "◀️", label: "Main Menu" },
+    ]}
+  ]},
+  EMERGENCY_MED: { bot: [
+    { type: "text", content: "🏥 *MEDICAL EMERGENCY*\n\n📍 *COP32 Medical Centre — 24/7*\nUNECA, Building C, Ground Floor\n\n🚑 *Call NOW: +251-11-COP-MED*\n\n*First Aid Posts:*\n• Blue Zone: Gate 1, Gate 3, Corridor 7\n• Green Zone: Pavilion D entrance\n• All shuttle stops\n\n*Nearby Hospitals:*\n🏥 Black Lion Hospital — 8 min\n🏥 St. Paul's Hospital — 12 min\n💊 24/7 Pharmacy: MESOB Hall B\n\n_Share location to alert first responders_" },
+    { type: "menu", items: [
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  EMERGENCY_SEC: { bot: [
+    { type: "text", content: "🛡️ *SECURITY INCIDENT*\n\n*Immediate threat:*\n📞 COP32 Security: +251-11-COP-SEC\n\n*Report (non-emergency):*\n• Suspicious packages\n• Harassment or threats\n• Theft\n• Unauthorized access\n\nType your report below — routed immediately to UNFCCC Security.\n_All reports confidential. Anonymous option available._\n\n🛡️ Security posts at all venue entrances." },
+    { type: "menu", items: [
+      { id: "EMERGENCY", e: "◀️", label: "Back" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  EMERGENCY_BADGE: { bot: [
+    { type: "text", content: "🪪 *LOST CREDENTIALS*\n\n⚡ Old badge DEACTIVATED ✅\n📲 Digital access ACTIVE now ✅\n\n📍 *Accreditation Desk*\nGate 1, UNECA | Open 07:00–22:00\n📞 Emergency: +251-11-COP32\n\n⏱️ Replacement: 15 minutes\n\nYour ID: `COP32-ETH-04821`\n_Show this screen at any checkpoint_" },
+    { type: "menu", items: [
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  EMERGENCY_INFO: { bot: [
+    { type: "text", content: "ℹ️ *HELP & INFORMATION*\n\n📞 +251-11-COP-HELP\n💬 WhatsApp: This channel (24/7)\n📧 help@cop32ethiopia.org\n\n*Physical Helpdesks:*\n• Gate 1 & Gate 3, UNECA\n• Millennium Hall Entrance\n• All hotel concierge desks\n\n*Languages:*\n🇬🇧 EN | 🇫🇷 FR | 🇪🇸 ES | 🇸🇦 AR\n🇨🇳 ZH | 🇷🇺 RU | 🇪🇹 AM + 40 more" },
+    { type: "menu", items: [
+      { id: "LANGUAGE", e: "🌐", label: "Change Language" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+  LANGUAGE: { bot: [
+    { type: "text", content: "🌐 *LANGUAGE — ቋንቋ — اللغة*\n\n_AlwaysOn COP32 supports 47 languages_\n\nSelect your language:" },
+    { type: "menu", items: [
+      { id: "GREETING", e: "🇬🇧", label: "English (current)" },
+      { id: "GREETING", e: "🇪🇹", label: "አማርኛ (Amharic)" },
+      { id: "GREETING", e: "🇫🇷", label: "Français" },
+      { id: "GREETING", e: "🇸🇦", label: "العربية" },
+      { id: "GREETING", e: "🇪🇸", label: "Español" },
+      { id: "GREETING", e: "🇨🇳", label: "中文" },
+      { id: "GREETING", e: "🏠", label: "Main Menu" },
+    ]}
+  ]},
+};
+
+// ─── TELEGRAM DATA ──────────────────────────────────────────────────────────
+const TG_CHANNELS = [
+  { id: "live", name: "COP32 Live", handle: "@COP32Ethiopia", icon: "🌍", color: T.red,
+    subs: "284K", posts: [
+      { t: "09:47", who: "COP32 Secretariat", text: "🔴 LIVE: Plenary Session 3 underway. Ethiopia's State Minister delivers opening address on Loss & Damage Framework. Watch on BluezoneTV →", react: "🔥 2.4K" },
+      { t: "09:12", who: "Press Center", text: "📰 847 accredited media orgs from 112 countries. Press briefing at 11:00 EAT. Register via /pressbriefing", react: "👍 891" },
+      { t: "08:30", who: "Transport Control", text: "🚌 All Blue Zone shuttles operating on time. Next: Sheraton → UNECA in 8 min. Track: /transport", react: "✅ 1.2K" },
+      { t: "07:55", who: "MESOB Dining", text: "☕ Traditional coffee ceremony begins at MESOB Pavilion A, Level 2. Say Hi to @MESOB_Bot to book your spot!", react: "❤️ 3.1K" },
+      { t: "07:00", who: "AlwaysOn System", text: "🌅 Good morning COP32! Day 5 of 12. 47,823 delegates connected across 198 nations. AlwaysOn serving you on WhatsApp, Telegram, USSD & Gov apps.", react: "🌍 8.7K" },
+    ]
+  },
+  { id: "blue", name: "Blue Zone", handle: "@BlueZone_COP32", icon: "🔵", color: T.blue,
+    subs: "18.4K", posts: [
+      { t: "10:02", who: "Negotiations Desk", text: "📋 INFORMAL: Article 6.4 discussions in Room 7B. All Party delegates with Blue Zone credentials welcome. Overflow screen in Corridor 7.", react: "📌 442" },
+      { t: "09:30", who: "Document Center", text: "📄 UPDATED: Global Goal on Adaptation (GGA) v4.2 now available. /docs GGA-4.2", react: "📥 1,021" },
+      { t: "08:45", who: "G2G Scheduler", text: "🤝 BILATERAL: USA–Ethiopia confirmed 14:00 Room B12. Kenya–Indonesia moved to 15:30. /bilaterals to check your schedule.", react: "🗓️ 389" },
+      { t: "08:00", who: "Chair Office", text: "📋 CMA Session 4 begins at 09:00. Provisional agenda available at /docs CMA-4-AGENDA. All parties requested to submit positions by 08:30.", react: "✅ 621" },
+    ]
+  },
+  { id: "green", name: "Green Zone", handle: "@GreenZone_COP32", icon: "🌿", color: T.tealL,
+    subs: "89.2K", posts: [
+      { t: "10:15", who: "Civil Society Hub", text: "🎤 NOW: Youth4Climate — 'From Pledges to Action' at Pavilion Ethiopia Stage B. Youth delegates from 47 countries. No registration needed!", react: "🔥 5.8K" },
+      { t: "09:50", who: "Innovation Hub", text: "🏆 CLIMATE TECH DEMO: 12 African startups pitching NOW in AfricaHub Pavilion. Agri-tech, clean energy, carbon monitoring.", react: "⭐ 2.1K" },
+      { t: "09:00", who: "Side Events", text: "📅 TODAY: 47 side events. Top picks: 🌊 Ocean Acidification (10am) | 🌾 Food Systems (11am) | 💧 Water Security (14:00). /today for full list.", react: "✅ 3.4K" },
+    ]
+  },
+  { id: "mesob", name: "MESOB Culture", handle: "@MESOB_COP32", icon: "🍽️", color: T.gold,
+    subs: "41.8K", posts: [
+      { t: "09:55", who: "MESOB Kitchen", text: "🍲 INJERA FEAST at Hall C! 14 traditional dishes served communally — the perfect symbol of global climate cooperation. Book: @MESOB_Bot", react: "😍 8.7K" },
+      { t: "08:20", who: "Cultural Programme", text: "🎵 TONIGHT: Ethiopian Cultural Night — Lalibela Choir + Dance + Coffee Ceremony. 19:30 Millennium Hall. Limited seats. /mesobnight", react: "❤️ 12.4K" },
+      { t: "07:30", who: "Language Services", text: "🗣️ Amharic interpretation in all 12 plenary rooms. Tigrinya & Oromo in Rooms 4A–4D. /language to configure your device.", react: "👏 2.8K" },
+    ]
+  },
+  { id: "media", name: "Media Hub", handle: "@Media_COP32", icon: "📡", color: T.purple,
+    subs: "22.5K", posts: [
+      { t: "10:05", who: "Press Center", text: "📸 PHOTO OP: Ethiopian PM visits Youth Innovation Pavilion at 11:30. Media pool registration closes 10:45. /mediapool", react: "📸 891" },
+      { t: "09:00", who: "Broadcast Centre", text: "📺 All plenary segments via COP32 Media Server. Credentials required. /broadcast for access codes.", react: "✅ 1.2K" },
+    ]
+  },
+  { id: "alerts", name: "COP32 Alerts", handle: "@Alerts_COP32", icon: "🔔", color: T.amber,
+    subs: "310K", posts: [
+      { t: "10:20", who: "System Alert", text: "⚡ SHUTTLE UPDATE: Green Zone Express running 5 min late due to VIP motorcade. Blue Zone shuttle unaffected.", react: "✅ 2.1K" },
+      { t: "09:45", who: "Security", text: "🛡️ ROUTINE: Security sweep at Gate 2 complete. All entrances operating normally.", react: "✅ 3.4K" },
+      { t: "08:15", who: "Weather", text: "🌤️ Addis Ababa today: 22°C, partly cloudy. Perfect COP32 weather. Evening may bring light showers.", react: "☀️ 1.8K" },
+    ]
+  },
+];
+
+// ─── SERVICES DATA ─────────────────────────────────────────────────────────
+const BLUE_SERVICES = [
+  { icon: "🏛️", title: "Plenary Access", desc: "Live plenary feed, queue alerts, overflow rooms", tag: "LIVE" },
+  { icon: "📋", title: "Negotiation Sessions", desc: "Room status, informal consultations, contact groups", tag: "ACTIVE" },
+  { icon: "📄", title: "Document Hub", desc: "All FCCC/UNFCCC texts, version tracking, offline download", tag: "" },
+  { icon: "🤝", title: "Bilateral Scheduler", desc: "Request, manage and track G2G bilateral meetings", tag: "" },
+  { icon: "🗓️", title: "Room Booking", desc: "Reserve meeting rooms B1–B20, AV & catering included", tag: "" },
+  { icon: "🌐", title: "Interpretation", desc: "6 UN languages + Amharic. Request booth or earpiece", tag: "" },
+  { icon: "📡", title: "Delegate Connect", desc: "Private messaging between certified party negotiators", tag: "" },
+  { icon: "🔐", title: "Secure File Share", desc: "End-to-end encrypted document exchange between parties", tag: "" },
+];
+
+const GREEN_SERVICES = [
+  { icon: "🌱", title: "Side Events", desc: "Browse, register, and get reminders for 312 events", tag: "312 TODAY" },
+  { icon: "🌍", title: "Pavilion Guide", desc: "Navigate 60+ national & thematic pavilions via AR map", tag: "" },
+  { icon: "👥", title: "Networking Hub", desc: "Match with delegates, NGOs & innovators by interest", tag: "" },
+  { icon: "📣", title: "Civil Society Voice", desc: "Intervention registration, statement submission portal", tag: "" },
+  { icon: "🏆", title: "Innovation Pitch", desc: "African ClimaTech showcase & investor matching", tag: "LIVE" },
+  { icon: "📰", title: "Press Centre", desc: "Accreditation, press briefings, broadcast pool booking", tag: "" },
+  { icon: "🎓", title: "Capacity Building", desc: "Workshops, trainings & knowledge exchange sessions", tag: "" },
+  { icon: "🎨", title: "Culture & Arts", desc: "MESOB cultural programme, exhibitions, performances", tag: "" },
+];
+
+const G2G_DATA = [
+  { flag: "🇪🇹", country: "Ethiopia (Host)", role: "COP32 President", bilaterals: 24, status: "active" },
+  { flag: "🇺🇸", country: "United States", role: "Party Negotiator", bilaterals: 18, status: "active" },
+  { flag: "🇨🇳", country: "China", role: "Party Negotiator", bilaterals: 21, status: "active" },
+  { flag: "🇮🇳", country: "India", role: "Party Negotiator", bilaterals: 15, status: "active" },
+  { flag: "🇩🇪", country: "Germany (EU)", role: "EU Bloc Lead", bilaterals: 19, status: "active" },
+  { flag: "🇿🇦", country: "South Africa", role: "Africa Group Lead", bilaterals: 12, status: "active" },
+  { flag: "🇧🇩", country: "Bangladesh", role: "CVF Chair", bilaterals: 9, status: "active" },
+  { flag: "🇰🇪", country: "Kenya", role: "Party Negotiator", bilaterals: 11, status: "active" },
+];
+
+// ─── STAT COUNTER ──────────────────────────────────────────────────────────
+function useCounter(target, duration = 2000) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    let start = 0;
+    const step = target / (duration / 16);
+    const timer = setInterval(() => {
+      start += step;
+      if (start >= target) { setCount(target); clearInterval(timer); }
+      else setCount(Math.floor(start));
+    }, 16);
+    return () => clearInterval(timer);
+  }, [target]);
+  return count;
+}
+
+// ─── SMALL COMPONENTS ───────────────────────────────────────────────────────
+function Dot({ color = T.greenXL }) {
+  return <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: color, boxShadow: `0 0 6px ${color}`, marginRight: 6, animation: "pulse 2s infinite" }} />;
+}
+
+function Tag({ label, color = T.tealL }) {
+  return label ? <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: 1, color, border: `1px solid ${color}`, borderRadius: 4, padding: "1px 5px", marginLeft: 8 }}>{label}</span> : null;
+}
+
+function formatWA(text) {
+  return text.split("\n").map((line, i) => {
+    const formatted = line
+      .replace(/\*([^*]+)\*/g, "<b>$1</b>")
+      .replace(/`([^`]+)`/g, `<code style="background:#1a3050;padding:1px 5px;border-radius:3px;font-size:11px">$1</code>`)
+      .replace(/```([\s\S]*?)```/g, (_, c) => `<pre style="background:#0a1628;padding:8px;border-radius:6px;font-size:11px;overflow-x:auto;margin:4px 0">${c}</pre>`);
+    return <span key={i} dangerouslySetInnerHTML={{ __html: formatted + (i < text.split("\n").length - 1 ? "<br/>" : "") }} />;
+  });
+}
+
+// ─── HUB SCREEN ─────────────────────────────────────────────────────────────
+function HubScreen({ setScreen }) {
+  const delegates = useCounter(47823);
+  const services = useCounter(284910);
+  const nations = useCounter(198);
+  const responseMs = 2.3;
+
+  const stats = [
+    { label: "Delegates Online", value: delegates.toLocaleString(), sub: "+1,204 since 9am", color: T.greenL },
+    { label: "Services Delivered", value: services.toLocaleString(), sub: "+8,741 today", color: T.tealL },
+    { label: "Nations Connected", value: nations, sub: "100% of UN members", color: T.gold },
+    { label: "Avg Response Time", value: responseMs + "s", sub: "-0.4s from yesterday", color: T.blue },
+  ];
+
+  const channels = [
+    { id: "wa", label: "WhatsApp", icon: "💬", color: T.waGreen, count: "31,204", sub: "active delegates" },
+    { id: "tg", label: "Telegram", icon: "✈️", color: T.tgBlue, count: "12,891", sub: "subscribers" },
+    { id: "mesob", label: "MESOB Portal", icon: "🍽️", color: T.gold, count: "8,420", sub: "bookings today" },
+    { id: "blue", label: "Blue Zone", icon: "🔵", color: T.blue, count: "3,847", sub: "Party officials" },
+    { id: "green", label: "Green Zone", icon: "🟢", color: T.greenL, count: "15,621", sub: "visitors today" },
+    { id: "g2g", label: "Gov-to-Gov", icon: "🏛️", color: T.purple, count: "198", sub: "govts connected" },
+  ];
+
+  return (
+    <div style={{ padding: "24px 28px", overflowY: "auto", height: "100%" }}>
+      {/* Header */}
+      <div style={{ marginBottom: 28 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+          <div style={{ width: 40, height: 40, borderRadius: 10, background: `linear-gradient(135deg, ${T.green}, ${T.teal})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>🌿</div>
+          <div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: T.text, letterSpacing: -0.5 }}>AlwaysOn <span style={{ color: T.gold }}>COP32</span></div>
+            <div style={{ fontSize: 12, color: T.textSub, display: "flex", alignItems: "center", gap: 6 }}><Dot />Live · Addis Ababa, Ethiopia · Nov 14, 2027 · Day 5 of 12</div>
+          </div>
+        </div>
+        <div style={{ background: `linear-gradient(90deg, ${T.green}20, ${T.teal}10)`, border: `1px solid ${T.green}40`, borderRadius: 10, padding: "10px 16px", fontSize: 13, color: T.textSub }}>
+          🌍 The most inclusive climate summit in history — powered by AlwaysOn across WhatsApp · Telegram · USSD · Government Apps · Satellite
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14, marginBottom: 28 }}>
+        {stats.map((s, i) => (
+          <div key={i} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: "16px 18px", boxShadow: "0 1px 6px rgba(0,0,0,0.06)" }}>
+            <div style={{ fontSize: 26, fontWeight: 800, color: s.color, marginBottom: 2 }}>{s.value}</div>
+            <div style={{ fontSize: 12, fontWeight: 600, color: T.text, marginBottom: 4 }}>{s.label}</div>
+            <div style={{ fontSize: 11, color: T.textMuted }}>{s.sub}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* MESOB Philosophy */}
+      <div style={{ background: `linear-gradient(135deg, ${T.green}25, ${T.gold}10)`, border: `1px solid ${T.gold}30`, borderRadius: 14, padding: "18px 22px", marginBottom: 24, display: "flex", gap: 18, alignItems: "center" }}>
+        <div style={{ fontSize: 52 }}>🍽️</div>
+        <div>
+          <div style={{ fontSize: 16, fontWeight: 700, color: T.gold, marginBottom: 4 }}>The MESOB Philosophy</div>
+          <div style={{ fontSize: 13, color: T.textSub, lineHeight: 1.6 }}>
+            <em>MESOB (ምስጣ)</em> — Ethiopia's sacred communal basket — is the soul of COP32's digital strategy. Just as injera feeds all from one shared plate, AlwaysOn connects 198 nations through a single intelligent platform. No delegate left behind.
+          </div>
+        </div>
+      </div>
+
+      {/* Channel Grid */}
+      <div style={{ fontSize: 13, fontWeight: 700, color: T.textSub, letterSpacing: 1, textTransform: "uppercase", marginBottom: 12 }}>Active Channels</div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12, marginBottom: 24 }}>
+        {channels.map(c => (
+          <div key={c.id} onClick={() => setScreen(c.id)} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: "16px 18px", cursor: "pointer", transition: "all 0.2s" }}
+            onMouseEnter={e => e.currentTarget.style.borderColor = c.color}
+            onMouseLeave={e => e.currentTarget.style.borderColor = T.border}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
+              <div style={{ fontSize: 26 }}>{c.icon}</div>
+              <Dot color={c.color} />
+            </div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: T.text, marginBottom: 2 }}>{c.label}</div>
+            <div style={{ fontSize: 20, fontWeight: 800, color: c.color }}>{c.count}</div>
+            <div style={{ fontSize: 11, color: T.textMuted }}>{c.sub}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Platform Architecture */}
+      <div style={{ fontSize: 13, fontWeight: 700, color: T.textSub, letterSpacing: 1, textTransform: "uppercase", marginBottom: 12 }}>Platform Architecture</div>
+      <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: 20 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 10 }}>
+          {[
+            { label: "WhatsApp", icon: "💬", color: T.waGreen, note: "670+ services" },
+            { label: "Telegram", icon: "✈️", color: T.tgBlue, note: "6 channels" },
+            { label: "USSD/SMS", icon: "📟", color: T.amber, note: "No internet" },
+            { label: "Gov Apps", icon: "🏛️", color: T.purple, note: "API-native" },
+            { label: "Satellite", icon: "🛰️", color: T.tealL, note: "Remote zones" },
+          ].map((p, i) => (
+            <div key={i} style={{ textAlign: "center", padding: "12px 8px", background: T.surface, borderRadius: 10, border: `1px solid ${T.border}` }}>
+              <div style={{ fontSize: 24, marginBottom: 6 }}>{p.icon}</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: T.text }}>{p.label}</div>
+              <div style={{ fontSize: 10, color: p.color, marginTop: 2 }}>{p.note}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{ textAlign: "center", marginTop: 14, fontSize: 12, color: T.textMuted }}>
+          ↑ All channels feed into one unified AI engine · Multilingual · Real-time · Platform-agnostic ↑
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── WHATSAPP SCREEN ─────────────────────────────────────────────────────────
+function WhatsAppScreen() {
+  const [chatState, setChatState] = useState("GREETING");
+  const [messages, setMessages] = useState([]);
+  const [input, setInput] = useState("");
+  const [typing, setTyping] = useState(false);
+  const [started, setStarted] = useState(false);
+  const scrollRef = useRef(null);
+
+  const addBotMessage = (state) => {
+    const flow = WA[state];
+    if (!flow) return;
+    if (flow.bot[0]?.type === "redirect") { setChatState(flow.bot[0].target); return; }
+    setTyping(true);
+    setTimeout(() => {
+      setTyping(false);
+      setMessages(prev => [...prev, { role: "bot", state, content: flow.bot }]);
+    }, 900);
+  };
+
+  const handleChoice = (item) => {
+    setMessages(prev => [...prev, { role: "user", text: `${item.e} ${item.label}` }]);
+    setChatState(item.id);
+    addBotMessage(item.id);
+  };
+
+  const handleSend = () => {
+    if (!input.trim()) return;
+    setMessages(prev => [...prev, { role: "user", text: input }]);
+    setInput("");
+    setTyping(true);
+    setTimeout(() => {
+      setTyping(false);
+      setMessages(prev => [...prev, { role: "bot", state: "GREETING", content: WA["GREETING"].bot }]);
+    }, 1000);
+  };
+
+  const startChat = () => {
+    setStarted(true);
+    setMessages([{ role: "user", text: "Hi" }]);
+    addBotMessage("GREETING");
+  };
+
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  }, [messages, typing]);
+
+  return (
+    <div style={{ display: "flex", height: "100%", background: T.bg }}>
+      {/* Left info panel */}
+      <div style={{ width: 240, background: T.surface, borderRight: `1px solid ${T.border}`, padding: 20, flexShrink: 0 }}>
+        <div style={{ fontSize: 22, marginBottom: 6 }}>💬</div>
+        <div style={{ fontSize: 14, fontWeight: 700, color: T.text, marginBottom: 4 }}>WhatsApp Channel</div>
+        <div style={{ fontSize: 11, color: T.textSub, marginBottom: 20, lineHeight: 1.5 }}>AI-powered delegate services via WhatsApp Business API</div>
+        <div style={{ fontSize: 11, color: T.textMuted, marginBottom: 8, fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.8 }}>Stats</div>
+        {[["Active now", "31,204"], ["Nations", "198"], ["Languages", "47"], ["Uptime", "99.97%"]].map(([k, v]) => (
+          <div key={k} style={{ display: "flex", justifyContent: "space-between", marginBottom: 8, fontSize: 12 }}>
+            <span style={{ color: T.textMuted }}>{k}</span>
+            <span style={{ color: T.waGreen, fontWeight: 700 }}>{v}</span>
+          </div>
+        ))}
+        <div style={{ marginTop: 20, background: `${T.waGreen}15`, border: `1px solid ${T.waGreen}40`, borderRadius: 8, padding: 12, fontSize: 11, color: T.textSub, lineHeight: 1.5 }}>
+          🤖 Powered by AlwaysOn AI Engine · Multilingual NLP · 47 languages · Voice support · USSD fallback
+        </div>
+      </div>
+
+      {/* Phone mockup */}
+      <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
+        <div style={{ width: 360, height: 680, background: "#111b21", borderRadius: 28, overflow: "hidden", display: "flex", flexDirection: "column", boxShadow: "0 30px 80px rgba(0,0,0,0.8)", border: `1px solid #2a3942` }}>
+          {/* WA Header */}
+          <div style={{ background: T.waGreenD, padding: "12px 16px", display: "flex", alignItems: "center", gap: 12 }}>
+            <div style={{ width: 38, height: 38, borderRadius: "50%", background: `linear-gradient(135deg, ${T.green}, ${T.teal})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>🌿</div>
+            <div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#fff" }}>AlwaysOn COP32</div>
+              <div style={{ fontSize: 11, color: "#8ea4a9", display: "flex", alignItems: "center", gap: 4 }}><Dot color={T.waGreen} />Online · 47 languages</div>
+            </div>
+          </div>
+
+          {/* Chat bg */}
+          <div ref={scrollRef} style={{ flex: 1, background: "#0d1117", overflowY: "auto", padding: "12px 10px", display: "flex", flexDirection: "column", gap: 8 }}>
+            {!started && (
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", gap: 16, padding: 20 }}>
+                <div style={{ fontSize: 40 }}>🌿</div>
+                <div style={{ fontSize: 13, color: T.textSub, textAlign: "center", lineHeight: 1.6 }}>AlwaysOn COP32 delegate services. Send 'Hi' to get started.</div>
+                <button onClick={startChat} style={{ background: T.waGreen, border: "none", borderRadius: 20, padding: "10px 24px", fontSize: 13, fontWeight: 700, color: "#fff", cursor: "pointer" }}>
+                  Say Hi 👋
+                </button>
+              </div>
+            )}
+
+            {messages.map((msg, i) => (
+              <div key={i} style={{ display: "flex", flexDirection: msg.role === "user" ? "row-reverse" : "row", gap: 6 }}>
+                {msg.role === "bot" && <div style={{ width: 28, height: 28, borderRadius: "50%", background: `linear-gradient(135deg, ${T.green}, ${T.teal})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, flexShrink: 0, marginTop: "auto" }}>🤖</div>}
+                <div style={{ maxWidth: "80%", display: "flex", flexDirection: "column", gap: 4 }}>
+                  {msg.role === "user" ? (
+                    <div style={{ background: "#005c4b", borderRadius: "12px 12px 2px 12px", padding: "8px 12px", fontSize: 12, color: "#fff", alignSelf: "flex-end" }}>{msg.text}</div>
+                  ) : (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                      {msg.content?.map((c, ci) => {
+                        if (c.type === "text") return (
+                          <div key={ci} style={{ background: "#1f2c34", borderRadius: "2px 12px 12px 12px", padding: "8px 12px", fontSize: 11.5, color: "#e8f0fe", lineHeight: 1.6 }}>
+                            {formatWA(c.content)}
+                          </div>
+                        );
+                        if (c.type === "qr") return (
+                          <div key={ci} style={{ background: "#1f2c34", borderRadius: 12, padding: 12, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+                            <div style={{ width: 80, height: 80, background: "#fff", borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, color: "#333", fontWeight: 700, textAlign: "center", padding: 4 }}>
+                              <div>
+                                <div style={{ fontSize: 24 }}>▦</div>
+                                <div style={{ fontSize: 8 }}>COP32-ETH-04821</div>
+                              </div>
+                            </div>
+                            <div style={{ fontSize: 10, color: T.textMuted }}>Digital Badge QR</div>
+                          </div>
+                        );
+                        if (c.type === "menu") return (
+                          <div key={ci} style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                            {c.items.map((item, ii) => (
+                              <button key={ii} onClick={() => handleChoice(item)}
+                                style={{ background: "#2a3942", border: `1px solid #3d5465`, borderRadius: 8, padding: "8px 12px", fontSize: 11.5, color: "#8fb3c7", cursor: "pointer", textAlign: "left", display: "flex", alignItems: "center", gap: 8, transition: "all 0.15s" }}
+                                onMouseEnter={e => { e.currentTarget.style.background = "#324a58"; e.currentTarget.style.color = "#fff"; }}
+                                onMouseLeave={e => { e.currentTarget.style.background = "#2a3942"; e.currentTarget.style.color = "#8fb3c7"; }}>
+                                <span>{item.e}</span><span>{item.label}</span>
+                              </button>
+                            ))}
+                          </div>
+                        );
+                        return null;
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+
+            {typing && (
+              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                <div style={{ width: 28, height: 28, borderRadius: "50%", background: `linear-gradient(135deg, ${T.green}, ${T.teal})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12 }}>🤖</div>
+                <div style={{ background: "#1f2c34", borderRadius: "2px 12px 12px 12px", padding: "10px 14px", display: "flex", gap: 4 }}>
+                  {[0, 1, 2].map(d => <div key={d} style={{ width: 6, height: 6, borderRadius: "50%", background: T.waGreen, animation: `bounce 1s ${d * 0.2}s infinite` }} />)}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Input */}
+          <div style={{ background: T.waHeader, padding: "8px 10px", display: "flex", gap: 8, alignItems: "center" }}>
+            <div style={{ flex: 1, background: "#2a3942", borderRadius: 20, padding: "8px 14px", display: "flex", alignItems: "center" }}>
+              <input value={input} onChange={e => setInput(e.target.value)}
+                onKeyDown={e => e.key === "Enter" && handleSend()}
+                placeholder="Type a message..." style={{ background: "none", border: "none", outline: "none", fontSize: 12, color: "#fff", flex: 1, width: "100%" }} />
+            </div>
+            <button onClick={handleSend} style={{ width: 36, height: 36, borderRadius: "50%", background: T.waGreen, border: "none", cursor: "pointer", fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>➤</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── TELEGRAM SCREEN ─────────────────────────────────────────────────────────
+function TelegramScreen() {
+  const [activeChannel, setActiveChannel] = useState("live");
+  const ch = TG_CHANNELS.find(c => c.id === activeChannel);
+
+  return (
+    <div style={{ display: "flex", height: "100%", background: T.bg }}>
+      {/* Sidebar */}
+      <div style={{ width: 250, background: T.surface, borderRight: `1px solid ${T.border}`, display: "flex", flexDirection: "column", flexShrink: 0 }}>
+        <div style={{ padding: "16px 16px 12px", borderBottom: `1px solid ${T.border}` }}>
+          <div style={{ fontSize: 14, fontWeight: 700, color: T.text }}>✈️ COP32 Telegram Hub</div>
+          <div style={{ fontSize: 11, color: T.textMuted, marginTop: 2 }}>6 official channels</div>
+        </div>
+        <div style={{ overflowY: "auto", flex: 1 }}>
+          {TG_CHANNELS.map(c => (
+            <div key={c.id} onClick={() => setActiveChannel(c.id)}
+              style={{ padding: "12px 16px", cursor: "pointer", background: activeChannel === c.id ? `${T.tgBlue}15` : "transparent", borderLeft: activeChannel === c.id ? `3px solid ${c.color}` : "3px solid transparent", transition: "all 0.15s" }}
+              onMouseEnter={e => { if (activeChannel !== c.id) e.currentTarget.style.background = T.bg; }}
+              onMouseLeave={e => { if (activeChannel !== c.id) e.currentTarget.style.background = "transparent"; }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <div style={{ width: 38, height: 38, borderRadius: "50%", background: `${c.color}30`, border: `2px solid ${c.color}60`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, flexShrink: 0 }}>{c.icon}</div>
+                <div>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: T.text }}>{c.name}</div>
+                  <div style={{ fontSize: 10, color: T.textMuted }}>{c.subs} subscribers</div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div style={{ padding: 14, borderTop: `1px solid ${T.border}30` }}>
+          <div style={{ background: `${T.tgBlue}15`, border: `1px solid ${T.tgBlue}30`, borderRadius: 8, padding: "10px 12px", fontSize: 11, color: T.textSub, lineHeight: 1.5 }}>
+            🤖 <strong style={{ color: T.tgBlue }}>@COP32Bot</strong> — your personal Telegram assistant. Send /help to get started.
+          </div>
+        </div>
+      </div>
+
+      {/* Channel view */}
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", background: T.bg }}>
+        {/* Header */}
+        <div style={{ background: T.surface, padding: "12px 20px", display: "flex", alignItems: "center", gap: 12, borderBottom: `1px solid ${T.border}` }}>
+          <div style={{ width: 40, height: 40, borderRadius: "50%", background: `${ch.color}30`, border: `2px solid ${ch.color}60`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>{ch.icon}</div>
+          <div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: T.text }}>{ch.name}</div>
+            <div style={{ fontSize: 11, color: T.textMuted }}>{ch.handle} · {ch.subs} subscribers</div>
+          </div>
+          <div style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
+            <span style={{ fontSize: 10, fontWeight: 700, color: ch.color, border: `1px solid ${ch.color}`, borderRadius: 10, padding: "2px 8px" }}>OFFICIAL</span>
+          </div>
+        </div>
+
+        {/* Posts */}
+        <div style={{ flex: 1, overflowY: "auto", padding: "16px 20px", display: "flex", flexDirection: "column", gap: 12 }}>
+          {ch.posts.map((p, i) => (
+            <div key={i} style={{ background: T.card, borderRadius: 12, padding: "14px 16px", border: `1px solid ${T.border}`, boxShadow: "0 1px 4px rgba(0,0,0,0.06)" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                <div style={{ width: 30, height: 30, borderRadius: "50%", background: `${ch.color}30`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>{ch.icon}</div>
+                <div>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: ch.color }}>{p.who}</div>
+                  <div style={{ fontSize: 10, color: T.textMuted }}>{ch.name} · {p.t} EAT</div>
+                </div>
+              </div>
+              <div style={{ fontSize: 13, color: T.text, lineHeight: 1.6, marginBottom: 10 }}>{p.text}</div>
+              <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+                <span style={{ fontSize: 11, color: T.textMuted }}>{p.react}</span>
+                <span style={{ fontSize: 10, color: T.textMuted }}>👁 Seen by 84%</span>
+                <span style={{ fontSize: 10, color: T.tgBlue, cursor: "pointer", marginLeft: "auto" }}>Share ↗</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Channel info footer */}
+        <div style={{ background: T.surface, padding: "10px 20px", borderTop: `1px solid ${T.border}`, display: "flex", gap: 12, alignItems: "center" }}>
+          <span style={{ fontSize: 12, color: T.textMuted }}>📌 Pinned: COP32 Programme of Work</span>
+          <span style={{ marginLeft: "auto", fontSize: 12, color: T.tgBlue, cursor: "pointer" }}>🔔 Notifications On</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── MESOB SCREEN ────────────────────────────────────────────────────────────
+function MESOBScreen() {
+  const [tab, setTab] = useState("gov");
+  const [expanded, setExpanded] = useState(null);
+  const [rideBooked, setRideBooked] = useState(false);
+  const [tableBooked, setTableBooked] = useState(null);
+
+  const TABS = [
+    { id: "gov",      icon: "🏛️", label: "Gov Services",       sub: "124 services · 23 agencies" },
+    { id: "visa",     icon: "🛂", label: "Visa & Immigration",  sub: "e-Visa · Arrivals · Permits" },
+    { id: "police",   icon: "🚔", label: "Police & Safety",     sub: "Emergency · Reports · Clearance" },
+    { id: "mobility", icon: "🚗", label: "Mobility Hub",        sub: "RIDE · ZayRide · Bus · Rail" },
+    { id: "food",     icon: "🍽️", label: "Food & Dining",       sub: "Discover · Book · Deliver" },
+  ];
+
+  const GOV_AGENCIES = [
+    { id:"nid",    icon:"🪪", name:"National ID Ethiopia (Fayda)",              color:"#006B3F", tag:"FAYDA AUTH",     services:["Digital ID Registration","ID Card Renewal","Biometric Enrollment","ID Verification API","Lost ID Replacement","Fayda Wallet Integration"] },
+    { id:"imm",    icon:"🛂", name:"Immigration & Citizenship Service",          color:"#1D4ED8", tag:"FOREIGNERS ✓",  services:["Passport Application & Renewal","Visa Issuance (All Types)","Residency Permit","Citizenship Application","Emergency Travel Document","Foreign National Registration"] },
+    { id:"doc",    icon:"📄", name:"Document Authentication & Registration",     color:"#7C3AED", tag:"",              services:["Document Authentication","Apostille Services","Notarization","Birth/Marriage/Death Cert","Power of Attorney","Legalisation for Abroad"] },
+    { id:"rev",    icon:"💰", name:"Ministry of Revenue (Tax & Customs)",        color:"#B45309", tag:"",              services:["TIN Registration","Tax Payment Portal","VAT Registration","Customs Declaration","Tax Clearance Certificate","Business Tax Filing"] },
+    { id:"trade",  icon:"🏪", name:"Ministry of Trade & Regional Integration",  color:"#0891B2", tag:"",              services:["Business License (New)","License Renewal","Trade Name Registration","Company Registration","Import/Export Permit","Grade Certificate"] },
+    { id:"labor",  icon:"👷", name:"Ministry of Labor & Skills",                 color:"#DC2626", tag:"FOREIGNERS ✓",  services:["Work Permit (Foreign Nationals)","Labor Certificate","Skills Certification","Employment Contract Auth","Occupational Safety Cert"] },
+    { id:"invest", icon:"📈", name:"Ethiopian Investment Commission",             color:"#059669", tag:"COP32 PARTNERS",services:["Investment License","Investment Incentives","Climate Investment Fast-Track","EIC COP32 Desk","Joint Venture Registration"] },
+    { id:"mfa",    icon:"🌐", name:"Ministry of Foreign Affairs",                color:"#4F46E5", tag:"DIPLOMATS ✓",   services:["Consular Services","Document Legalisation","Diplomatic Accreditation","Foreign Mission Services","COP32 Protocol Desk"] },
+    { id:"edu",    icon:"🎓", name:"Educational Assessment & Examination Service",color:"#9333EA", tag:"",             services:["Certificate Authentication","Transcript Verification","Exam Registration","Grade 12 Results","Equivalency Certificate"] },
+    { id:"post",   icon:"📮", name:"Ethio Post",                                  color:"#EA580C", tag:"",             services:["Document Delivery","PO Box Rental","Postal Money Order","Package Tracking","EMS International Courier"] },
+    { id:"cbe",    icon:"🏦", name:"Commercial Bank of Ethiopia (CBE)",           color:"#0284C7", tag:"",             services:["Account Opening","CBE Birr Mobile Banking","Remittance Services","Fee Payments","Foreign Currency Exchange"] },
+    { id:"telecom",icon:"📱", name:"Ethio Telecom",                               color:"#16A34A", tag:"COP32 SIM",    services:["SIM Card Registration","Data Plans & Bundles","COP32 Delegate SIM Pack","Number Portability","International Roaming"] },
+  ];
+
+  const VISA_SERVICES = [
+    { icon:"💻", title:"e-Visa Application",          tag:"evisa.gov.et",    color:"#1D4ED8",
+      desc:"Apply online. Single/multiple entry. Tourist, business, conference. Issued within 3 business days.",
+      steps:["Upload passport copy + photo","Fill form at evisa.gov.et","Pay fee online ($52–$72 USD)","Receive e-Visa by email in 3 days","Print & present at entry checkpoint"] },
+    { icon:"✈️", title:"Visa on Arrival",              tag:"BOLE AIRPORT",    color:"#7C3AED",
+      desc:"All AU member state citizens & select nationalities. $50 fee. Tourist purpose. Max 30 days.",
+      steps:["Present at VOA counter, Bole Int'l","Complete arrival card","Pay $50 USD / equivalent ETB","Biometric scan (Fayda-linked)","Valid 30 days, extendable at MESOB"] },
+    { icon:"🏅", title:"COP32 Accreditation Visa",     tag:"FAST TRACK ⚡",   color:"#006B3F",
+      desc:"All COP32 registered delegates. Pre-approved. Dedicated fast-track lane at Bole. Avg 4-min clearance.",
+      steps:["COP32 accreditation auto-notifies Immigration","Receive QR code in confirmation email","Use fast-track lane — all zones","Multi-entry valid full COP32 duration","Auto-exit notification on departure"] },
+    { icon:"🪪", title:"Foreign National Registration", tag:"90+ DAYS",        color:"#B45309",
+      desc:"All foreigners staying 90+ days must register. Online or at any MESOB Center nationwide.",
+      steps:["Online form at immigration.gov.et","Upload passport + visa copy","Biometric enrollment at MESOB Center","Receive Alien ID Card (2–3 days)","Annual renewal via AlwaysOn WhatsApp"] },
+    { icon:"🔏", title:"Residency Permit",              tag:"",                color:"#0891B2",
+      desc:"Long-term residency for investors, professionals, retirees, family reunification. Fayda-linked.",
+      steps:["Submit application at MESOB Center","Background check: 7–14 working days","Biometric enrollment + photo","Collect residency ID card","Valid 1–5 years by category"] },
+    { icon:"💼", title:"Work Permit (Expats)",          tag:"FOREIGNERS",      color:"#DC2626",
+      desc:"Required for all employed foreign nationals. Employer-sponsored via Ministry of Labor + MESOB.",
+      steps:["Employer submits vacancy justification","Ministry of Labor review (5–10 days)","Applicant biometrics at MESOB Center","Permit issued, linked to Fayda ID","Annual renewal | also via AlwaysOn"] },
+  ];
+
+  const POLICE_SERVICES = [
+    { icon:"🆘", title:"Emergency — 911",             color:"#DC2626", tag:"24/7 LIVE",    urgent:true, action:"📞 Call 911 Now",          desc:"Ethiopian Federal Police emergency line. COP32 Security Hotline: +251-11-COP-SEC. Available 24/7 in 6 UN languages + Amharic." },
+    { icon:"📝", title:"Online Incident Reporting",   color:"#7C3AED", tag:"",              urgent:false, action:"Report Incident →",        desc:"Non-emergency crimes, suspicious activity, theft, fraud. Routed to nearest precinct within 2 hours. Anonymous option available." },
+    { icon:"📜", title:"Police Clearance Certificate",color:"#1D4ED8", tag:"MESOB INTEGRATED",urgent:false,action:"Apply Now →",            desc:"Required for visas, employment, adoption. Apply online via MESOB. 5–7 working days. Pay via CBE Birr, card or Ethio Post." },
+    { icon:"🚦", title:"Traffic Fine Payment",        color:"#B45309", tag:"",              urgent:false, action:"Check & Pay →",           desc:"Pay outstanding traffic violations online. Search by plate number or driver's licence. Pay via CBE Birr or debit card." },
+    { icon:"🔍", title:"COP32 Lost & Found Registry", color:"#059669", tag:"COP32 ACTIVE",  urgent:false, action:"Search Registry →",       desc:"Dedicated COP32 lost property database. All venue security teams post found items in real-time. Searchable by description." },
+    { icon:"🛡️", title:"COP32 Security Desk",         color:"#006B3F", tag:"COP32 ONLY",    urgent:false, action:"Contact Desk →",          desc:"Dedicated UNFCCC-Ethiopia joint security coordination desk. Incident escalation, VIP threat alerts, perimeter status." },
+    { icon:"🚨", title:"Anti-Corruption Hotline",     color:"#DC2626", tag:"CONFIDENTIAL",  urgent:false, action:"Report Anonymously →",    desc:"Federal Ethics & Anti-Corruption Commission. 100% anonymous. WhatsApp, phone call, or MESOB online form." },
+    { icon:"📍", title:"SOS Location Share",          color:"#7C3AED", tag:"REAL-TIME",     urgent:false, action:"Share Location →",        desc:"Share your live GPS with COP32 security or Ethiopian Police instantly. One-tap activation via AlwaysOn or MESOB app." },
+  ];
+
+  const MOBILITY = [
+    { icon:"🔴", name:"RIDE", tag:"Ethiopia #1 · 8294",  color:"#EF4444",
+      desc:"Ethiopia's #1 ride-hailing. Sedan, Van, Minibus. COP32 corporate accounts.", 
+      details:["6,000+ vehicles in Addis Ababa","Sedan · Van · Minibus · VIP options","Dispatch: call 8294 or app | 24/7","COP32 corporate account: flat ETB 350 to venues","Airport pickup: present flight no. on WhatsApp"] },
+    { icon:"🟢", name:"ZayRide", tag:"No Surge · 30K fleet", color:"#16A34A",
+      desc:"30,000 vehicles. Zero surge pricing. Delivery & ambulance included.",
+      details:["30,000+ vehicles across Addis","Zero surge pricing — ever","ZayRide Delivery + Ambulance service","Fare: 100–120 ETB base + ~20 ETB/km","COP32 delegate discount: 15% off all rides"] },
+    { icon:"🚌", name:"Sheger Bus (Public)", tag:"2–8 ETB", color:"#0891B2",
+      desc:"Addis Ababa city bus. 120+ routes. CBE Birr tap-to-pay. COP32 free pass.",
+      details:["120+ routes citywide","Fare: 2–8 ETB per trip","CBE Birr / transit card tap-to-pay","Real-time arrivals via AlwaysOn Telegram","Green Zone delegates: free day pass at MESOB Center"] },
+    { icon:"🚇", name:"Addis Light Rail (LRT)", tag:"AACRA", color:"#7C3AED",
+      desc:"East-West & North-South LRT lines. Fast city transit. 05:30–22:30.",
+      details:["East-West: Ayat ↔ Torhayloch","North-South: Menelik II Sq ↔ Kaliti","Fare: 2–6 ETB | Hours: 05:30–22:30","Disability-accessible carriages","Nearest COP32 stop: Mexico Square (8 min walk to UNECA)"] },
+    { icon:"✈️", name:"Airport Transfer", tag:"BOLE INT'L", color:"#B45309",
+      desc:"RIDE & ZayRide official COP32 airport partners. Pre-book via AlwaysOn.",
+      details:["COP32 green desk at Bole arrivals hall","Pre-book: send flight no. via WhatsApp","RIDE flat rate: ETB 350 city centre","VIP/diplomatic vehicles on request","24/7 — even for 03:00 arrivals"] },
+    { icon:"🛺", name:"Bajaj & Traditional Taxi", tag:"LOCAL · BUDGET", color:"#6B7280",
+      desc:"Tuk-tuks and traditional blue & white taxis for short trips. Negotiate upfront.",
+      details:["Bajaj (tuk-tuk): 20–50 ETB for short hops","Traditional taxi: metered or negotiated","Available at all major junctions","Useful Amharic: 'Sintno?' = How much?","AlwaysOn fair-price guide: ask /fairprice [destination]"] },
+  ];
+
+  const RESTAURANTS = [
+    { icon:"🍲", name:"Yod Abyssinia",    cuisine:"Ethiopian Traditional + Cultural Show", rating:"4.9", price:"ETB 300–600", dist:"2.1 km", tags:["Cultural Show","Injera Feast","Group Dining","Halal ✓"],  booking:true },
+    { icon:"🥩", name:"Kategna",          cuisine:"Ethiopian Fast-Casual",                 rating:"4.8", price:"ETB 150–350", dist:"0.8 km", tags:["Popular","Quick Lunch","Delivery ✓"],                     booking:true },
+    { icon:"☕", name:"Tomoca Coffee",    cuisine:"Historic Coffee House · Since 1953",    rating:"4.9", price:"ETB 30–80",   dist:"3.2 km", tags:["Best Bunna","Pastries","Historic"],                       booking:false },
+    { icon:"🌍", name:"2000 Habesha",    cuisine:"Traditional + Live Music & Dance",      rating:"4.7", price:"ETB 400–800", dist:"4.5 km", tags:["Live Music","Dance","Tourist Fav","Halal ✓"],             booking:true },
+    { icon:"🥗", name:"Lime Tree",        cuisine:"International & Vegetarian",            rating:"4.6", price:"ETB 250–500", dist:"1.2 km", tags:["Vegan ✓","Halal ✓","Garden","Business"],                  booking:true },
+    { icon:"🫕", name:"Habesha 2000",    cuisine:"Traditional Ethiopian Fasting Menu",    rating:"4.8", price:"ETB 100–250", dist:"1.8 km", tags:["Fasting Menu","Vegan ✓","Authentic"],                     booking:true },
+    { icon:"🍜", name:"Orient Restaurant",cuisine:"Asian Fusion / Chinese",               rating:"4.4", price:"ETB 300–600", dist:"2.8 km", tags:["Halal ✓","Business Dining","Private Room"],               booking:true },
+    { icon:"🧆", name:"Totot Restaurant", cuisine:"Ethiopian & International",            rating:"4.5", price:"ETB 200–450", dist:"1.5 km", tags:["Halal ✓","Delivery ✓","Quick"],                           booking:true },
+  ];
+
+  const tc = { gov:"#006B3F", visa:"#1D4ED8", police:"#DC2626", mobility:"#0891B2", food:"#B45309" };
+
+  return (
+    <div style={{ height:"100%", display:"flex", flexDirection:"column", background: T.bg }}>
+
+      {/* Header + Tabs */}
+      <div style={{ background: T.surface, borderBottom:`1px solid ${T.border}`, flexShrink:0 }}>
+        <div style={{ padding:"14px 24px 0", display:"flex", alignItems:"center", gap:12, marginBottom:10 }}>
+          <div style={{ width:44, height:44, borderRadius:10, background:`linear-gradient(135deg, #006B3F, #1D4ED8)`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:22 }}>🏛️</div>
+          <div>
+            <div style={{ fontSize:17, fontWeight:800, color: T.text }}>MESOB <span style={{color: T.gold}}>One-Stop</span> Service Centre</div>
+            <div style={{ fontSize:10, color: T.textMuted }}>mesobcenter.et · 124 services · 23 agencies · Fayda ID · AlwaysOn COP32</div>
+          </div>
+          <div style={{ marginLeft:"auto", display:"flex", gap:8 }}>
+            <span style={{ background:`${T.green}15`, border:`1px solid ${T.green}40`, borderRadius:6, padding:"4px 10px", fontSize:10, color: T.green, fontWeight:700 }}>● LIVE</span>
+            <a href="https://mesobcenter.et" target="_blank" style={{ background: T.green, borderRadius:6, padding:"4px 10px", fontSize:10, color:"#fff", fontWeight:700, textDecoration:"none" }}>mesobcenter.et ↗</a>
+          </div>
+        </div>
+        <div style={{ display:"flex", gap:0, paddingLeft:16, overflowX:"auto" }}>
+          {TABS.map(t => (
+            <button key={t.id} onClick={() => { setTab(t.id); setExpanded(null); }}
+              style={{ padding:"8px 16px", border:"none", borderBottom: tab===t.id ? `3px solid ${tc[t.id]}` : "3px solid transparent",
+                background: tab===t.id ? `${tc[t.id]}10` : "transparent", color: tab===t.id ? tc[t.id] : T.textMuted,
+                cursor:"pointer", fontSize:12, fontWeight: tab===t.id ? 700 : 400, whiteSpace:"nowrap", transition:"all 0.15s" }}>
+              {t.icon} {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Scrollable content */}
+      <div style={{ flex:1, overflowY:"auto", padding:"18px 24px" }}>
+
+        {/* ── GOV SERVICES ── */}
+        {tab==="gov" && <div>
+          <div style={{ background:`${T.green}08`, border:`1px solid ${T.green}25`, borderRadius:10, padding:"10px 14px", marginBottom:16, fontSize:12, color: T.textSub, lineHeight:1.6 }}>
+            🏛️ Ethiopia's official One-Stop Digital Service Centre, inaugurated by PM Abiy Ahmed, April 2025. All 124 services authenticated via <strong style={{color:T.green}}>Fayda Digital ID</strong>. Access via web, mobile app, physical MESOB centers, or <strong style={{color:T.green}}>AlwaysOn WhatsApp/Telegram</strong>.
+          </div>
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:10 }}>
+            {GOV_AGENCIES.map(a => (
+              <div key={a.id}>
+                <div onClick={() => setExpanded(expanded===a.id ? null : a.id)}
+                  style={{ background: T.card, border:`1px solid ${expanded===a.id ? a.color : T.border}`, borderRadius: expanded===a.id ? "10px 10px 0 0" : 10, padding:"12px 14px", cursor:"pointer", transition:"all 0.2s", boxShadow:"0 1px 5px rgba(0,0,0,0.06)" }}>
+                  <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+                    <div style={{ display:"flex", gap:10, alignItems:"center" }}>
+                      <span style={{ fontSize:22 }}>{a.icon}</span>
+                      <div>
+                        <div style={{ fontSize:12, fontWeight:700, color: T.text, lineHeight:1.3 }}>{a.name}</div>
+                        <div style={{ fontSize:10, color: T.textMuted, marginTop:1 }}>{a.services.length} services available</div>
+                      </div>
+                    </div>
+                    <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:3, flexShrink:0 }}>
+                      {a.tag && <span style={{ fontSize:8, fontWeight:700, color:a.color, border:`1px solid ${a.color}50`, borderRadius:3, padding:"1px 4px", whiteSpace:"nowrap" }}>{a.tag}</span>}
+                      <span style={{ fontSize:10, color: T.textMuted }}>{expanded===a.id ? "▲" : "▼"}</span>
+                    </div>
+                  </div>
+                </div>
+                {expanded===a.id && (
+                  <div style={{ background:`${a.color}06`, border:`1px solid ${a.color}25`, borderTop:"none", borderRadius:"0 0 10px 10px", padding:"12px 14px" }}>
+                    <div style={{ display:"flex", flexWrap:"wrap", gap:5, marginBottom:10 }}>
+                      {a.services.map(s => <span key={s} style={{ background: T.surface, border:`1px solid ${T.border}`, borderRadius:5, padding:"3px 7px", fontSize:10, color: T.textSub }}>{s}</span>)}
+                    </div>
+                    <a href="https://mesobcenter.et" target="_blank" style={{ display:"inline-block", background:a.color, borderRadius:7, padding:"6px 14px", fontSize:11, fontWeight:700, color:"#fff", textDecoration:"none" }}>Access via MESOB Portal →</a>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>}
+
+        {/* ── VISA & IMMIGRATION ── */}
+        {tab==="visa" && <div>
+          <div style={{ background:"#1D4ED808", border:"1px solid #1D4ED825", borderRadius:10, padding:"10px 14px", marginBottom:16, fontSize:12, color: T.textSub, lineHeight:1.6 }}>
+            🛂 COP32 delegates: accreditation auto-triggers a fast-track visa (avg 4-min clearance at Bole). All other visitors: apply via <strong>evisa.gov.et</strong> or at any MESOB Center. Biometrics linked to Fayda Digital ID.
+          </div>
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:12 }}>
+            {VISA_SERVICES.map((v,i) => (
+              <div key={i}>
+                <div onClick={() => setExpanded(expanded==="v"+i ? null : "v"+i)}
+                  style={{ background: T.card, border:`1px solid ${expanded==="v"+i ? v.color : T.border}`, borderRadius: expanded==="v"+i ? "10px 10px 0 0" : 10, padding:"14px 16px", cursor:"pointer", boxShadow:"0 1px 5px rgba(0,0,0,0.06)", transition:"all 0.2s" }}>
+                  <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
+                    <span style={{ fontSize:24 }}>{v.icon}</span>
+                    <span style={{ fontSize:9, fontWeight:700, color:v.color, border:`1px solid ${v.color}`, borderRadius:4, padding:"2px 5px", alignSelf:"flex-start" }}>{v.tag}</span>
+                  </div>
+                  <div style={{ fontSize:12, fontWeight:700, color: T.text, marginBottom:4 }}>{v.title}</div>
+                  <div style={{ fontSize:11, color: T.textSub, lineHeight:1.5 }}>{v.desc}</div>
+                </div>
+                {expanded==="v"+i && (
+                  <div style={{ background:`${v.color}06`, border:`1px solid ${v.color}25`, borderTop:"none", borderRadius:"0 0 10px 10px", padding:"12px 14px" }}>
+                    {v.steps.map((s,si) => (
+                      <div key={si} style={{ display:"flex", gap:8, marginBottom:6, fontSize:11, color: T.textSub, alignItems:"flex-start" }}>
+                        <span style={{ background:v.color, color:"#fff", borderRadius:"50%", width:16, height:16, display:"flex", alignItems:"center", justifyContent:"center", fontSize:9, fontWeight:700, flexShrink:0, marginTop:1 }}>{si+1}</span>
+                        {s}
+                      </div>
+                    ))}
+                    <button style={{ marginTop:8, background:v.color, border:"none", borderRadius:7, padding:"7px 14px", fontSize:11, fontWeight:700, color:"#fff", cursor:"pointer" }}>Start Application →</button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>}
+
+        {/* ── POLICE & SAFETY ── */}
+        {tab==="police" && <div>
+          <div style={{ background:"#DC262608", border:"1px solid #DC262630", borderRadius:10, padding:"12px 16px", marginBottom:16, display:"flex", gap:12, alignItems:"center" }}>
+            <span style={{ fontSize:28 }}>🆘</span>
+            <div>
+              <div style={{ fontSize:13, fontWeight:700, color:"#DC2626" }}>Emergency? Call 911 immediately</div>
+              <div style={{ fontSize:11, color: T.textSub }}>COP32 Security: +251-11-COP-SEC · 24/7 · 6 UN languages + Amharic</div>
+            </div>
+            <button style={{ marginLeft:"auto", background:"#DC2626", border:"none", borderRadius:8, padding:"10px 18px", fontSize:13, fontWeight:700, color:"#fff", cursor:"pointer", flexShrink:0 }}>📞 CALL 911</button>
+          </div>
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:10 }}>
+            {POLICE_SERVICES.map((p,i) => (
+              <div key={i} style={{ background: p.urgent ? "#DC262606" : T.card, border:`1px solid ${p.urgent ? "#DC262640" : T.border}`, borderRadius:10, padding:"14px 16px", boxShadow:"0 1px 5px rgba(0,0,0,0.06)" }}>
+                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:8 }}>
+                  <span style={{ fontSize:22 }}>{p.icon}</span>
+                  {p.tag && <span style={{ fontSize:8, fontWeight:700, color:p.color, border:`1px solid ${p.color}`, borderRadius:4, padding:"2px 5px" }}>{p.tag}</span>}
+                </div>
+                <div style={{ fontSize:12, fontWeight:700, color: T.text, marginBottom:4 }}>{p.title}</div>
+                <div style={{ fontSize:11, color: T.textSub, lineHeight:1.5, marginBottom:10 }}>{p.desc}</div>
+                <button style={{ background:p.color, border:"none", borderRadius:7, padding:"6px 12px", fontSize:11, fontWeight:700, color:"#fff", cursor:"pointer" }}>{p.action}</button>
+              </div>
+            ))}
+          </div>
+        </div>}
+
+        {/* ── MOBILITY HUB ── */}
+        {tab==="mobility" && <div>
+          <div style={{ background:"#0891B208", border:"1px solid #0891B225", borderRadius:10, padding:"10px 14px", marginBottom:16, fontSize:12, color: T.textSub, lineHeight:1.6 }}>
+            🚗 Book via AlwaysOn WhatsApp, Telegram, or below. COP32 delegates get priority + discounts on RIDE & ZayRide. Public transit passes at MESOB Centers. Satellite navigation available for remote areas.
+          </div>
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:12 }}>
+            {MOBILITY.map((m,i) => (
+              <div key={i}>
+                <div onClick={() => setExpanded(expanded==="m"+i ? null : "m"+i)}
+                  style={{ background: T.card, border:`1px solid ${expanded==="m"+i ? m.color : T.border}`, borderRadius: expanded==="m"+i ? "10px 10px 0 0" : 10, padding:"14px 16px", cursor:"pointer", boxShadow:"0 1px 5px rgba(0,0,0,0.06)", transition:"all 0.2s" }}>
+                  <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:8 }}>
+                    <span style={{ fontSize:28 }}>{m.icon}</span>
+                    <span style={{ fontSize:9, fontWeight:700, color:m.color, border:`1px solid ${m.color}`, borderRadius:4, padding:"2px 6px" }}>{m.tag}</span>
+                  </div>
+                  <div style={{ fontSize:13, fontWeight:700, color: T.text, marginBottom:4 }}>{m.name}</div>
+                  <div style={{ fontSize:11, color: T.textSub, lineHeight:1.5 }}>{m.desc}</div>
+                </div>
+                {expanded==="m"+i && (
+                  <div style={{ background:`${m.color}06`, border:`1px solid ${m.color}25`, borderTop:"none", borderRadius:"0 0 10px 10px", padding:"12px 14px" }}>
+                    {m.details.map((d,di) => <div key={di} style={{ fontSize:11, color: T.textSub, marginBottom:5, display:"flex", gap:6 }}><span style={{color:m.color,flexShrink:0}}>•</span>{d}</div>)}
+                    <div style={{ display:"flex", gap:8, marginTop:10 }}>
+                      <button onClick={() => setRideBooked(!rideBooked)} style={{ background: rideBooked ? "#059669" : m.color, border:"none", borderRadius:7, padding:"7px 14px", fontSize:11, fontWeight:700, color:"#fff", cursor:"pointer" }}>
+                        {rideBooked ? "✅ Ride Booked!" : "Book Now →"}
+                      </button>
+                      <button style={{ background:"transparent", border:`1px solid ${m.color}`, borderRadius:7, padding:"7px 14px", fontSize:11, color:m.color, cursor:"pointer" }}>Track Live 📍</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>}
+
+        {/* ── FOOD & DINING SUPER APP ── */}
+        {tab==="food" && <div>
+          <div style={{ background:"#B4530908", border:"1px solid #B4530925", borderRadius:10, padding:"10px 14px", marginBottom:14, fontSize:12, color: T.textSub, lineHeight:1.6 }}>
+            🍽️ Discover Addis Ababa's best restaurants, book tables, order delivery via RIDE or ZayRide. Dietary filters, live wait times, COP32 catering packages — all in one super app view.
+          </div>
+          {/* Delivery partners */}
+          <div style={{ display:"flex", gap:10, marginBottom:14 }}>
+            {[{icon:"🔴",name:"RIDE Delivery",note:"30–45 min avg",color:"#EF4444"},{icon:"🟢",name:"ZayRide Delivery",note:"25–40 min avg",color:"#16A34A"}].map(d => (
+              <div key={d.name} style={{ flex:1, background: T.card, border:`1px solid ${T.border}`, borderRadius:10, padding:"10px 14px", display:"flex", gap:10, alignItems:"center", boxShadow:"0 1px 4px rgba(0,0,0,0.05)" }}>
+                <span style={{ fontSize:20 }}>{d.icon}</span>
+                <div style={{ flex:1 }}>
+                  <div style={{ fontSize:12, fontWeight:700, color: T.text }}>{d.name}</div>
+                  <div style={{ fontSize:10, color: T.textMuted }}>⏱️ {d.note}</div>
+                </div>
+                <button style={{ background:d.color, border:"none", borderRadius:6, padding:"5px 12px", fontSize:11, fontWeight:700, color:"#fff", cursor:"pointer" }}>Order</button>
+              </div>
+            ))}
+          </div>
+          {/* Cuisine filters */}
+          <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginBottom:14 }}>
+            {["All","🇪🇹 Ethiopian","🌿 Vegan","🕌 Halal","🚀 Delivery","📅 Bookable","💰 Budget","🍷 Fine Dining","🌍 International"].map(f => (
+              <span key={f} style={{ background: T.surface, border:`1px solid ${T.border}`, borderRadius:20, padding:"4px 10px", fontSize:11, color: T.textSub, cursor:"pointer" }}>{f}</span>
+            ))}
+          </div>
+          {/* Restaurant grid */}
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:10 }}>
+            {RESTAURANTS.map((r,i) => (
+              <div key={i} style={{ background: T.card, border:`1px solid ${expanded==="r"+i ? "#B45309" : T.border}`, borderRadius:10, padding:"12px 14px", cursor:"pointer", boxShadow:"0 1px 5px rgba(0,0,0,0.06)", transition:"all 0.2s" }}
+                onClick={() => setExpanded(expanded==="r"+i ? null : "r"+i)}>
+                <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
+                  <span style={{ fontSize:24 }}>{r.icon}</span>
+                  <span style={{ fontSize:12, color:"#F59E0B", fontWeight:700 }}>★ {r.rating}</span>
+                </div>
+                <div style={{ fontSize:12, fontWeight:700, color: T.text, marginBottom:2 }}>{r.name}</div>
+                <div style={{ fontSize:10, color: T.textSub, marginBottom:6 }}>{r.cuisine}</div>
+                <div style={{ display:"flex", justifyContent:"space-between", fontSize:10, color: T.textMuted, marginBottom:8 }}>
+                  <span>💰 {r.price}</span><span>📍 {r.dist}</span>
+                </div>
+                <div style={{ display:"flex", gap:4, flexWrap:"wrap" }}>
+                  {r.tags.map(tg => <span key={tg} style={{ fontSize:9, background:`${T.green}12`, color: T.green, border:`1px solid ${T.green}30`, borderRadius:4, padding:"2px 5px" }}>{tg}</span>)}
+                </div>
+                {expanded==="r"+i && (
+                  <div style={{ display:"flex", gap:6, paddingTop:10, marginTop:10, borderTop:`1px solid ${T.border}` }}>
+                    {r.booking && <button onClick={(e) => { e.stopPropagation(); setTableBooked(i); }} style={{ flex:1, background: tableBooked===i ? "#059669" : T.green, border:"none", borderRadius:7, padding:"7px 0", fontSize:11, fontWeight:700, color:"#fff", cursor:"pointer" }}>
+                      {tableBooked===i ? "✅ Table Booked!" : "📅 Book Table"}
+                    </button>}
+                    <button style={{ flex:1, background:"#EF4444", border:"none", borderRadius:7, padding:"7px 0", fontSize:11, fontWeight:700, color:"#fff", cursor:"pointer" }}>🛵 Deliver</button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>}
+
+      </div>
+    </div>
+  );
+}
+
+// ─── BLUE / GREEN ZONE ───────────────────────────────────────────────────────
+function ZonesScreen({ initialZone = "blue" }) {
+  const [zone, setZone] = useState(initialZone);
+  const services = zone === "blue" ? BLUE_SERVICES : GREEN_SERVICES;
+  const zColor = zone === "blue" ? T.blue : T.greenL;
+
+  return (
+    <div style={{ padding: "24px 28px", overflowY: "auto", height: "100%" }}>
+      <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
+        {["blue", "green"].map(z => (
+          <button key={z} onClick={() => setZone(z)}
+            style={{ flex: 1, padding: "12px 0", borderRadius: 10, border: `2px solid ${z === "blue" ? T.blue : T.greenL}`, background: zone === z ? (z === "blue" ? T.blue : T.greenL) : "transparent", color: zone === z ? "#fff" : T.textSub, fontWeight: 700, fontSize: 14, cursor: "pointer", transition: "all 0.2s" }}>
+            {z === "blue" ? "🔵 Blue Zone" : "🟢 Green Zone"}
+          </button>
+        ))}
+      </div>
+      <div style={{ background: `${zColor}10`, border: `1px solid ${zColor}30`, borderRadius: 12, padding: "14px 18px", marginBottom: 20, fontSize: 12, color: T.textSub, lineHeight: 1.6 }}>
+        {zone === "blue"
+          ? "🔵 UN-managed · UNECA Campus · Party negotiators, observers, Heads of State · Strict access control · Diplomatic protocol applies"
+          : "🟢 Ethiopia-managed · Millennium Hall Complex · Civil society, NGOs, media, business, youth, indigenous peoples · Open access with valid COP32 registration"}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 12 }}>
+        {services.map((s, i) => (
+          <div key={i} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: "14px 16px", cursor: "pointer", transition: "all 0.2s", boxShadow: "0 1px 4px rgba(0,0,0,0.05)" }}
+            onMouseEnter={e => e.currentTarget.style.borderColor = zColor}
+            onMouseLeave={e => e.currentTarget.style.borderColor = T.border}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
+              <div style={{ fontSize: 22 }}>{s.icon}</div>
+              <Tag label={s.tag} color={zColor} />
+            </div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: T.text, marginBottom: 4 }}>{s.title}</div>
+            <div style={{ fontSize: 11, color: T.textSub, lineHeight: 1.5 }}>{s.desc}</div>
+            <div style={{ marginTop: 10, fontSize: 11, color: zColor }}>Access via AlwaysOn →</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── G2G SCREEN ──────────────────────────────────────────────────────────────
+function G2GScreen() {
+  const [activeGov, setActiveGov] = useState(null);
+
+  return (
+    <div style={{ padding: "24px 28px", overflowY: "auto", height: "100%" }}>
+      <div style={{ fontSize: 22, fontWeight: 800, color: T.text, marginBottom: 4 }}>🏛️ Government-to-Government Portal</div>
+      <div style={{ fontSize: 13, color: T.textSub, marginBottom: 20, lineHeight: 1.5 }}>
+        Secure, diplomatic-grade coordination between 198 national delegations. Bilateral scheduling, secure document exchange, protocol services.
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 24 }}>
+        {[["198", "Govts Connected", T.purple], ["412", "Bilaterals Today", T.blue], ["1,840", "Secure Messages", T.tealL], ["24/7", "Protocol Desk", T.gold]].map(([v, l, c]) => (
+          <div key={l} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: "16px 18px", textAlign: "center" }}>
+            <div style={{ fontSize: 24, fontWeight: 800, color: c, marginBottom: 4 }}>{v}</div>
+            <div style={{ fontSize: 11, color: T.textSub }}>{l}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ fontSize: 13, fontWeight: 700, color: T.textSub, letterSpacing: 1, textTransform: "uppercase", marginBottom: 12 }}>Delegation Directory</div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 10 }}>
+        {G2G_DATA.map((g, i) => (
+          <div key={i} onClick={() => setActiveGov(activeGov === i ? null : i)}
+            style={{ background: T.card, border: `1px solid ${activeGov === i ? T.purple : T.border}`, borderRadius: 12, padding: "14px 16px", cursor: "pointer", transition: "all 0.2s" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: activeGov === i ? 12 : 0 }}>
+              <div style={{ fontSize: 24 }}>{g.flag}</div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: T.text }}>{g.country}</div>
+                <div style={{ fontSize: 11, color: T.textMuted }}>{g.role}</div>
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <div style={{ fontSize: 16, fontWeight: 800, color: T.purple }}>{g.bilaterals}</div>
+                <div style={{ fontSize: 10, color: T.textMuted }}>bilaterals</div>
+              </div>
+            </div>
+            {activeGov === i && (
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {["📅 Schedule Bilateral", "📄 Share Document", "💬 Secure Message", "📞 Protocol Desk"].map(action => (
+                  <button key={action} style={{ background: `${T.purple}20`, border: `1px solid ${T.purple}40`, borderRadius: 6, padding: "6px 10px", fontSize: 11, color: T.textSub, cursor: "pointer" }}>{action}</button>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div style={{ marginTop: 20, display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 12 }}>
+        {[
+          { icon: "🔐", title: "Secure Document Exchange", desc: "End-to-end encrypted. Diplomatic-grade security. Audit trail." },
+          { icon: "📡", title: "Satellite Fallback", desc: "Starlink backup for remote delegations. Zero connectivity gaps." },
+          { icon: "🤖", title: "AI Briefing Assistant", desc: "Summarise negotiating positions. Translate in real time." },
+          { icon: "⚖️", title: "Protocol Engine", desc: "Automated seating, motorcade, meeting room protocol management." },
+        ].map((s, i) => (
+          <div key={i} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: "14px 16px", display: "flex", gap: 12, alignItems: "flex-start" }}>
+            <div style={{ fontSize: 22, flexShrink: 0 }}>{s.icon}</div>
+            <div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: T.text, marginBottom: 4 }}>{s.title}</div>
+              <div style={{ fontSize: 11, color: T.textSub, lineHeight: 1.5 }}>{s.desc}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── ANALYTICS SCREEN ────────────────────────────────────────────────────────
+function AnalyticsScreen() {
+  const [tick, setTick] = useState(0);
+  useEffect(() => { const t = setInterval(() => setTick(x => x + 1), 3000); return () => clearInterval(t); }, []);
+
+  const channels = [
+    { label: "WhatsApp", pct: 62, count: "31,204", color: T.waGreen },
+    { label: "Telegram", pct: 26, count: "12,891", color: T.tgBlue },
+    { label: "USSD/SMS", pct: 7, count: "3,480", color: T.amber },
+    { label: "Gov Apps", pct: 5, count: "2,480", color: T.purple },
+  ];
+
+  const topServices = [
+    { label: "Shuttle Tracking", count: "48,204", pct: 95 },
+    { label: "Side Event Registration", count: "41,820", pct: 82 },
+    { label: "MESOB Dining Booking", count: "28,490", pct: 56 },
+    { label: "Accreditation Check", count: "24,100", pct: 47 },
+    { label: "Document Download", count: "19,800", pct: 39 },
+    { label: "Bilateral Scheduling", count: "12,401", pct: 24 },
+    { label: "Emergency Services", count: "482", pct: 1 },
+  ];
+
+  return (
+    <div style={{ padding: "24px 28px", overflowY: "auto", height: "100%" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20 }}>
+        <div style={{ fontSize: 22, fontWeight: 800, color: T.text }}>📊 Live Analytics Dashboard</div>
+        <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: T.greenXL }}>
+          <Dot color={T.greenXL} />Live · Updates every 30s
+        </div>
+      </div>
+
+      {/* KPIs */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 24 }}>
+        {[
+          { label: "Delegates Online", v: (47823 + tick * 12).toLocaleString(), color: T.greenL, icon: "👥" },
+          { label: "Services Today", v: (284910 + tick * 87).toLocaleString(), color: T.tealL, icon: "⚡" },
+          { label: "Messages Sent", v: (1204820 + tick * 340).toLocaleString(), color: T.tgBlue, icon: "💬" },
+          { label: "Satisfaction", v: "98.4%", color: T.gold, icon: "⭐" },
+        ].map((k, i) => (
+          <div key={i} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: "16px 18px", boxShadow: "0 1px 6px rgba(0,0,0,0.06)" }}>
+            <div style={{ fontSize: 20, marginBottom: 6 }}>{k.icon}</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: k.color, marginBottom: 4 }}>{k.v}</div>
+            <div style={{ fontSize: 11, color: T.textMuted }}>{k.label}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 20 }}>
+        {/* Channel breakdown */}
+        <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: 18 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: T.text, marginBottom: 16 }}>Channel Distribution</div>
+          {channels.map(c => (
+            <div key={c.label} style={{ marginBottom: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 5 }}>
+                <span style={{ color: T.textSub }}>{c.label}</span>
+                <span style={{ color: c.color, fontWeight: 700 }}>{c.count} ({c.pct}%)</span>
+              </div>
+              <div style={{ height: 8, background: T.surface, borderRadius: 4, overflow: "hidden" }}>
+                <div style={{ width: `${c.pct}%`, height: "100%", background: c.color, borderRadius: 4, transition: "width 1s" }} />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Top services */}
+        <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: 18 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: T.text, marginBottom: 16 }}>Top Services</div>
+          {topServices.map(s => (
+            <div key={s.label} style={{ marginBottom: 10 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 4 }}>
+                <span style={{ color: T.textSub }}>{s.label}</span>
+                <span style={{ color: T.tealL, fontWeight: 600 }}>{s.count}</span>
+              </div>
+              <div style={{ height: 6, background: T.surface, borderRadius: 3, overflow: "hidden" }}>
+                <div style={{ width: `${s.pct}%`, height: "100%", background: `linear-gradient(90deg, ${T.teal}, ${T.greenL})`, borderRadius: 3 }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Nations heatmap (text-based) */}
+      <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: 18 }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: T.text, marginBottom: 14 }}>Regional Engagement</div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 10 }}>
+          {[
+            { region: "Africa", nations: 54, pct: 100, active: "12,840", color: T.greenL },
+            { region: "Asia-Pacific", nations: 48, pct: 87, active: "10,920", color: T.tgBlue },
+            { region: "Europe", nations: 45, pct: 94, active: "9,840", color: T.blue },
+            { region: "Latin America", nations: 33, pct: 91, active: "7,200", color: T.amber },
+            { region: "N. America & Others", nations: 18, pct: 89, active: "7,023", color: T.purple },
+          ].map(r => (
+            <div key={r.region} style={{ background: T.surface, borderRadius: 10, padding: 14, textAlign: "center" }}>
+              <div style={{ fontSize: 22, fontWeight: 800, color: r.color, marginBottom: 4 }}>{r.pct}%</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: T.text, marginBottom: 2 }}>{r.region}</div>
+              <div style={{ fontSize: 10, color: T.textMuted }}>{r.nations} nations</div>
+              <div style={{ fontSize: 10, color: r.color, marginTop: 4 }}>{r.active} active</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── MAIN APP ────────────────────────────────────────────────────────────────
+const NAV = [
+  { id: "hub", icon: "🌿", label: "Command Hub" },
+  { id: "wa", icon: "💬", label: "WhatsApp" },
+  { id: "tg", icon: "✈️", label: "Telegram" },
+  { id: "mesob", icon: "🍽️", label: "MESOB" },
+  { id: "blue", icon: "🔵", label: "Blue Zone" },
+  { id: "green", icon: "🟢", label: "Green Zone" },
+  { id: "g2g", icon: "🏛️", label: "Gov Portal" },
+  { id: "analytics", icon: "📊", label: "Analytics" },
+];
+
+function AlwaysOnCOP32() {
+  const [screen, setScreen] = useState("hub");
+
+  const renderScreen = () => {
+    if (screen === "hub") return <HubScreen setScreen={setScreen} />;
+    if (screen === "wa") return <WhatsAppScreen />;
+    if (screen === "tg") return <TelegramScreen />;
+    if (screen === "mesob") return <MESOBScreen />;
+    if (screen === "blue" || screen === "green") return <ZonesScreen initialZone={screen} />;
+    if (screen === "g2g") return <G2GScreen />;
+    if (screen === "analytics") return <AnalyticsScreen />;
+    return <HubScreen setScreen={setScreen} />;
+  };
+
+  return (
+    <div style={{ display: "flex", height: "100vh", background: T.bg, fontFamily: "'Segoe UI', system-ui, sans-serif", color: T.text, overflow: "hidden" }}>
+      <style>{`
+        * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: thin; scrollbar-color: #CBD5E1 transparent; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+        @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+        ::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 5px; }
+      `}</style>
+
+      {/* Sidebar */}
+      <div style={{ width: 190, background: T.surface, borderRight: `1px solid ${T.border}`, display: "flex", flexDirection: "column", flexShrink: 0 }}>
+        {/* Logo */}
+        <div style={{ padding: "18px 16px", borderBottom: `1px solid ${T.border}` }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ width: 32, height: 32, borderRadius: 8, background: `linear-gradient(135deg, ${T.green}, ${T.teal})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>🌿</div>
+            <div>
+              <div style={{ fontSize: 12, fontWeight: 800, color: T.text, lineHeight: 1.2 }}>AlwaysOn</div>
+              <div style={{ fontSize: 10, color: T.gold, fontWeight: 700 }}>COP32 Ethiopia</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Nav items */}
+        <nav style={{ flex: 1, padding: "10px 8px", overflowY: "auto" }}>
+          {NAV.map(item => (
+            <button key={item.id} onClick={() => setScreen(item.id === "blue" || item.id === "green" ? item.id : item.id)}
+              style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "none", background: (screen === item.id || (item.id === "blue" && screen === "blue") || (item.id === "green" && screen === "green")) ? `${T.green}25` : "transparent",
+                color: screen === item.id ? T.greenXL : T.textSub, cursor: "pointer", display: "flex", alignItems: "center", gap: 10, fontSize: 12, fontWeight: screen === item.id ? 700 : 400, marginBottom: 2, transition: "all 0.15s", textAlign: "left",
+                borderLeft: screen === item.id ? `3px solid ${T.greenXL}` : "3px solid transparent" }}
+              onMouseEnter={e => { if (screen !== item.id) { e.currentTarget.style.background = `${T.green}12`; e.currentTarget.style.color = T.text; }}}
+              onMouseLeave={e => { if (screen !== item.id) { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = T.textSub; }}}>
+              <span style={{ fontSize: 16 }}>{item.icon}</span>
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        {/* Footer */}
+        <div style={{ padding: "12px 14px", borderTop: `1px solid ${T.border}`, fontSize: 10, color: T.textMuted, lineHeight: 1.5 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 4, marginBottom: 4 }}><Dot color={T.greenXL} /><span style={{ color: T.greenXL, fontWeight: 700 }}>All Systems Operational</span></div>
+          <div>47,823 delegates · 198 nations</div>
+          <div style={{ marginTop: 6, color: T.textMuted }}>Built by SkyQuestt for COP32</div>
+        </div>
+      </div>
+
+      {/* Main content */}
+      <div style={{ flex: 1, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+        {/* Top bar */}
+        <div style={{ height: 48, background: T.surface, borderBottom: `1px solid ${T.border}`, display: "flex", alignItems: "center", padding: "0 20px", gap: 12, flexShrink: 0 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: T.text }}>{NAV.find(n => n.id === screen)?.icon} {NAV.find(n => n.id === screen)?.label || "Command Hub"}</div>
+          <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 16 }}>
+            <div style={{ fontSize: 11, color: T.textMuted }}>🗓️ Nov 14, 2027 · Day 5/12 · EAT 10:24</div>
+            <div style={{ fontSize: 11, color: T.greenXL, display: "flex", alignItems: "center", gap: 4 }}><Dot color={T.greenXL} />Live</div>
+            <div style={{ width: 30, height: 30, borderRadius: "50%", background: `linear-gradient(135deg, ${T.green}, ${T.teal})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, cursor: "pointer" }}>👤</div>
+          </div>
+        </div>
+
+        {/* Screen content */}
+        <div style={{ flex: 1, overflow: "hidden" }}>
+          {renderScreen()}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<AlwaysOnCOP32 />);
+  </script>
+</body>
+</html>
